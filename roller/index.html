@@ -1466,8 +1466,8 @@ html[data-device-hub]:not(.overview-child) #scroller:has(.a-home) {
   .a-habit-label b { font-size: clamp(13px, 2.4cqh, 15px); }
   .a-habit-status { min-height: 0; margin-top: 2px; padding-top: 2px; }
   .a-habit-status strong { font-size: 15px; }
-  .a-trade .a-sh { padding: 3px 10px; }
-  .a-trade-periods button { min-height: clamp(23px, 4cqh, 33px); }
+  .a-trade .a-sh { margin: 0; padding: 4px 14px; }
+  .a-home .a-trade .a-sh h2 { font-size: clamp(16px, 3cqh, 20px); }
   .a-home .a-claim {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1487,24 +1487,17 @@ html[data-device-hub]:not(.overview-child) #scroller:has(.a-home) {
   .a-claim .a-claim-breakdown { position: relative; inset: auto; grid-area: heading; justify-self: end; width: 34px; height: 26px; padding: 0; }
 }
 @container home-panel (max-height: 730px) {
-  /* Each metric gets one row: name, current value and previous-period value. */
-  .a-trade .a-trade-grid { display: block; margin: 0 9px; }
-  .a-trade .a-trade-cell {
-    grid-template-columns: minmax(0, .9fr) minmax(0, 1fr) minmax(0, .96fr);
-    align-items: center;
-    gap: 2px;
-    padding: clamp(1px, calc(1.4cqh - 5px), 4px) 0;
-    border: 0;
-  }
-  .a-trade .a-trade-cell + .a-trade-cell { border-top: 1px solid #4c703d40; }
-  .a-trade .a-trade-label { min-height: 21px; padding-right: 19px; font-size: 12px; }
-  .a-trade .a-metric-help { right: 0; width: 21px; height: 21px; }
-  .a-trade .a-metric-help > span { width: 13px; height: 13px; font-size: 10px; }
-  .a-trade .a-trade-number { justify-content: flex-end; gap: 2px; }
-  .a-trade .a-trade-number strong { font-size: clamp(14px, 2.7cqh, 17px); }
-  .a-trade .a-trade-previous { text-align: right; white-space: nowrap; font-size: 12px; }
+  /* Retain the original four quadrants as the available height changes. */
+  .a-trade .a-sh { padding: 2px 11px; }
+  .a-trade-periods button { min-height: clamp(24px, 4cqh, 30px); }
+  .a-trade .a-trade-grid { margin-inline: 11px; }
+  .a-trade .a-trade-cell { row-gap: clamp(0px, calc(1cqh - 5px), 3px); padding-block: 2px; }
+  .a-trade .a-trade-label { min-height: 17px; line-height: 1.15; font-size: 13px; }
+  .a-trade .a-metric-help { width: 28px; height: 26px; right: -4px; }
+  .a-trade .a-trade-number strong { font-size: clamp(18px, min(4.2cqh, 16.8cqi), 29px); }
+  .a-trade .a-trade-previous { margin: 0; font-size: 12px; line-height: 1.15; }
 }
-@container home-panel (max-height: 600px) {
+@container home-panel (max-height: 612px) {
   html:not(.overview-child) #view { padding-block: 1px 1px; }
   .a-home { gap: 3px; min-height: calc(100cqh - 2px); }
   .a-title h1 { font-size: 19px; }
@@ -1527,6 +1520,19 @@ html[data-device-hub]:not(.overview-child) #scroller:has(.a-home) {
   .a-home .a-claim { padding-block: 3px; }
 }
 
+@container home-panel (max-width: 539px) and (max-height: 520px) {
+  .a-home { gap: 1px; }
+  .a-home .a-operations { margin-top: 0; }
+  .a-home .a-hero, .a-home .a-habit { padding-block: 1px; }
+  .a-queue { padding-block: 0; }
+  .a-trade .a-sh { padding-block: 0; }
+  .a-trade .a-trade-periods { padding: 1px; }
+  .a-trade .a-trade-periods button { min-height: 21px; line-height: 1; padding-block: 2px; }
+  .a-trade .a-trade-label { min-height: 15px; }
+  .a-trade .metric-socket { --sd-roller-height: 1.03em; padding-block: .03em; }
+  .a-trade .a-trade-previous { margin-top: 3px; line-height: 1.05; }
+}
+
 @container home-panel (min-width: 540px) and (max-height: 530px) {
   .a-home {
     display: grid;
@@ -1541,6 +1547,7 @@ html[data-device-hub]:not(.overview-child) #scroller:has(.a-home) {
   .a-home > section:has(.a-queue) { grid-area: tasks; }
   .a-home .a-habits { grid-area: habits; align-items: stretch; }
   .a-trade { grid-area: trade; }
+  .a-trade .a-trade-previous { margin-top: 3px; }
   .a-claim { grid-area: loss; }
   .a-home .a-claim {
     grid-template-columns: auto minmax(0, 1fr) minmax(0, 1fr) auto;
@@ -1550,22 +1557,23 @@ html[data-device-hub]:not(.overview-child) #scroller:has(.a-home) {
   }
   .a-claim .a-claim-breakdown { grid-area: more; width: 26px; }
 }
-@container home-panel (min-width: 540px) and (max-height: 280px) {
+@container home-panel (min-width: 540px) and (max-height: 320px) {
   /* Two independent columns avoid a short row inheriting its taller neighbour's height. */
   .a-home {
     display: block;
     height: calc(100cqh - 2px);
-    min-height: 228px;
+    min-height: 0;
     columns: 2;
     column-gap: 10px;
     column-fill: auto;
   }
   .a-home > * { break-inside: avoid; }
   .a-home > section { margin: 2px 0 0; }
-  .a-home > .a-habits { break-before: column; margin: 0; }
+  .a-home > .a-trade { break-before: column; margin: 0; }
+}
+@container home-panel (min-width: 540px) and (max-height: 280px) {
   .a-home .a-hero { grid-template-columns: minmax(0, 1fr) auto minmax(98px, .9fr); }
   .a-summary .hero-stat { gap: 3px; }
-  .a-trade .a-trade-cell { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, .95fr); }
   .a-home .a-hero-head { gap: 2px; }
   .a-hero-head h2 { font-size: 14px; }
   .a-hero .period-toggle button { min-width: 27px; }
@@ -1577,6 +1585,14 @@ html[data-device-hub]:not(.overview-child) #scroller:has(.a-home) {
     column-gap: 5px;
   }
   .a-claim .a-claim-breakdown { height: 18px; justify-self: start; }
+}
+@container home-panel (min-width: 540px) and (max-height: 248px) {
+  .a-hero .period-toggle { padding: 0; }
+  .a-home .a-queue .a-task { min-height: 28px; padding: 0; gap: 0; line-height: 1.05; }
+  .a-task .a-task-top { height: 16px; }
+  .a-home .a-sh > button { min-height: 20px; }
+  .a-home .a-habit { padding-block: 0; }
+  .a-home .a-habit-status { border-top: 0; }
 }
 
 /* Keep the five full-width category cards from the original business index. */
