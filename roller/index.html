@@ -1254,23 +1254,11 @@ body { background: #e6ecdf; }
   letter-spacing: 0;
 }
 .a-trade .a-trade-previous { margin-bottom: 2px; }
-.management-hub { display: grid; gap: 10px; }
-.management-hub h1 { margin: 3px 0 7px; font-size: 34px; line-height: 1.16; letter-spacing: -.045em; }
-.hub-entry {
-  display: flex;
-  align-items: center;
-  gap: 13px;
-  min-height: 80px;
-  padding: 14px 16px;
-  border: 1px solid var(--line);
-  border-radius: 16px;
-  background: white;
-  color: var(--lime-ink);
-  font-size: 18px;
-  font-weight: 650;
-  text-align: left;
-}
-.hub-arrow { display: grid; margin-left: auto; color: var(--lime-forest); }
+.management-hub { display: grid; gap: 20px; }
+.management-hub h1 { margin: 3px 0 0; font-size: 34px; line-height: 1.16; letter-spacing: -.045em; }
+.management-hub h2 { margin: 0 0 9px; font-size: 19px; line-height: 1.3; }
+.management-hub .a-management-services button { min-height: 84px; gap: 7px; }
+.management-hub .a-management-services i { width: 44px; height: 44px; border-radius: 13px; }
 .device-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -1296,8 +1284,8 @@ body { background: #e6ecdf; }
 }
 .device-entry-icon {
   display: grid;
-  width: 46px;
-  height: 46px;
+  width: 44px;
+  height: 44px;
   place-items: center;
   border-radius: 13px;
   background: var(--lime-mist);
@@ -1318,7 +1306,6 @@ html[data-device-hub] #board.is-overview #frames {
   }
 }
 @media (hover: hover) {
-  .hub-entry:hover { background: var(--lime-mist); }
   .device-entry:hover { background: var(--lime-mist); }
   .device-entry:hover .device-entry-icon { background: var(--lime-soft); }
 }
@@ -3400,18 +3387,15 @@ html[data-device-hub] #board.is-overview #frames {
     return `<div class="device-grid">${buttons}</div>`;
   }
 
-  const hubGroups = {
-    services: {label: '管理服务', icon: 'mg-商户管理', grid: () => window.renderManagementServiceGrid()},
-    devices: {label: '设备管理', icon: 'mg-我的设备', grid: renderDeviceGrid},
-  };
   window.renderDevices = function renderDevices() {
-    const entries = Object.entries(hubGroups).map(([key, group]) =>
-      `<button type="button" class="hub-entry" data-hub-group="${key}" aria-haspopup="dialog">
-        <span class="device-entry-icon" aria-hidden="true">${icon(group.icon, 25)}</span>
-        <span>${group.label}</span><span class="hub-arrow" aria-hidden="true">${icon('chevron-right', 18)}</span></button>`
-    ).join('');
     return `<section class="management-hub" aria-labelledby="hub-title">
-      <h1 id="hub-title">管理</h1>${entries}</section>`;
+      <h1 id="hub-title">管理</h1>
+      <section aria-labelledby="hub-services-title">
+        <h2 id="hub-services-title">管理服务</h2>${window.renderManagementServiceGrid()}
+      </section>
+      <section aria-labelledby="hub-devices-title">
+        <h2 id="hub-devices-title">设备管理</h2>${renderDeviceGrid()}
+      </section></section>`;
   };
 
   function safeText(value) {
@@ -3495,12 +3479,6 @@ html[data-device-hub] #board.is-overview #frames {
     update(event.target.closest('.ma-page'));
   });
   document.addEventListener('click', event => {
-    const hubEntry = event.target.closest('[data-hub-group]');
-    if (hubEntry) {
-      const group = hubGroups[hubEntry.dataset.hubGroup];
-      window.showSheet(group.label, group.grid(), {flow: true});
-      return;
-    }
     const button = event.target.closest('.ma-page button');
     if (!button) return;
     if (button.hasAttribute('data-ma-entry')) {
