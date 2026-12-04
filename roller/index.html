@@ -1309,6 +1309,406 @@ html[data-device-hub] #board.is-overview #frames {
   .device-entry:hover { background: var(--lime-mist); }
   .device-entry:hover .device-entry-icon { background: var(--lime-soft); }
 }
+
+/* The four live screens share the space between the toolbar and bottom navigation. */
+html[data-device-hub] #board.is-overview .frame iframe { height: 844px; }
+html:not(.overview-child) #app {
+  --edge: clamp(10px, 3.3vw, 16px);
+  --edge-left: max(var(--edge), env(safe-area-inset-left, 0px));
+  --edge-right: max(var(--edge), env(safe-area-inset-right, 0px));
+}
+html:not(.overview-child) #scroller {
+  container: main-screen / size;
+}
+html:not(.overview-child) #view {
+  padding: 2px var(--edge-right) 6px var(--edge-left);
+}
+html:not(.overview-child) .appbar {
+  min-height: 36px;
+  padding: max(2px, env(safe-area-inset-top, 0px)) var(--edge-right) 2px var(--edge-left);
+}
+html:not(.overview-child) .brand { gap: 5px; }
+html:not(.overview-child) .brand-symbol { width: 19px; height: 19px; border-radius: 5px; }
+html:not(.overview-child) .brand strong { font-size: 14px; }
+html:not(.overview-child) :is(.org-name, .demo-indicator) { font-size: 11px; }
+html:not(.overview-child) .appbar-actions { gap: 8px; }
+html:not(.overview-child) .appbar :is(#replay-rollers, .overview-entry) {
+  min-height: 30px;
+  font-size: 11px;
+}
+html:not(.overview-child) #replay-rollers {
+  gap: 4px;
+  padding: 0 5px;
+  border-color: transparent;
+}
+html:not(.overview-child) #replay-rollers svg { width: 12px; height: 12px; }
+html:not(.overview-child) .tabbar {
+  padding: 2px var(--edge-right) max(2px, env(safe-area-inset-bottom, 0px)) var(--edge-left);
+}
+html:not(.overview-child) .tab { min-height: 44px; }
+
+/* Five icon rows share the available height; keep the controls reachable on very short screens. */
+html:not(.overview-child) .management-hub {
+  gap: clamp(6px, 2cqh, 16px);
+  --tile-height: clamp(52px, calc((100cqh - 150px) / 5), 88px);
+  --icon-size: clamp(30px, 5.5cqh, 44px);
+}
+html:not(.overview-child) .management-hub h1 { margin: 0; font-size: clamp(19px, 5.5vw, 22px); }
+html:not(.overview-child) .management-hub h2 { margin-bottom: 5px; font-size: 16px; }
+html:not(.overview-child) .management-hub :is(.device-grid, .a-management-services) {
+  gap: 2px;
+  padding-block: 4px;
+}
+html:not(.overview-child) .management-hub :is(.device-entry, .a-management-services button) {
+  min-height: var(--tile-height);
+  gap: 4px;
+  padding-block: 3px;
+  font-size: clamp(12px, 3.45vw, 15px);
+}
+html:not(.overview-child) .management-hub :is(.device-entry-icon, .a-management-services i) {
+  width: var(--icon-size);
+  height: var(--icon-size);
+}
+
+@media (orientation: landscape) and (max-height: 540px) {
+  html:not(.overview-child) #app { max-width: 100%; }
+  html:not(.overview-child) .management-hub {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 6px 15px;
+    align-content: start;
+    --tile-height: clamp(42px, calc((100cqh - 90px) / 3), 78px);
+    --icon-size: clamp(27px, 9cqh, 36px);
+  }
+  html:not(.overview-child) .management-hub h1 { grid-column: 1 / -1; }
+}
+@media (orientation: landscape) and (max-height: 355px) {
+  html:not(.overview-child) .management-hub :is(.device-entry, .a-management-services button) {
+    padding-block: 2px;
+    gap: 2px;
+    font-size: 13px;
+    line-height: 1.2;
+  }
+}
+
+/* Budget against the usable area between the app bar and navigation. */
+html[data-device-hub]:not(.overview-child) #scroller:has(.a-home) {
+  container: home-panel / size;
+}
+@container home-panel (min-width: 0px) {
+  html:not(.overview-child) #view {
+    padding-block: 3px 5px;
+  }
+  .a-home {
+    --home-gap: clamp(3px, calc(4cqh - 15px), 13px);
+    display: flex;
+    flex-direction: column;
+    gap: var(--home-gap);
+    min-height: min(900px, calc(100cqh - 8px));
+  }
+  .a-home .a-title,
+  .a-home section + section { margin: 0; }
+  .a-home > section + section { margin-top: auto; }
+  .a-home .a-operations { margin-top: calc(3px - var(--home-gap)); }
+  .a-title h1 { font-size: clamp(19px, 3.2cqh, 22px); }
+  .a-quick button { min-height: clamp(27px, 4.3cqh, 34px); font-size: 12px; padding-inline: 9px; }
+  .a-home .a-hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(90px, .85fr);
+    grid-template-areas: "heading heading heading" "rate cabinet counts";
+    align-items: center;
+    column-gap: 6px;
+    row-gap: 3px;
+    padding: clamp(3px, 1cqh, 9px) 10px;
+  }
+  .a-hero .a-hero-head { grid-area: heading; padding: 0; }
+  .a-hero .a-hero-main { display: contents; }
+  .a-hero .a-rate { grid-area: rate; }
+  .a-hero .a-rate .rate-value { font-size: clamp(27px, 5.1cqh, 43px); }
+  .a-hero .a-rate > span + span { margin-top: 3px; font-size: 12px; white-space: nowrap; }
+  .a-hero .a-product { grid-area: cabinet; width: clamp(35px, 8cqh, 65px); height: auto; aspect-ratio: 1; margin: 0 6px; }
+  .a-hero .a-product img { width: 48%; height: 58%; }
+  .a-hero .a-summary {
+    grid-area: counts;
+    display: grid;
+    grid-template-columns: 1fr;
+    padding: 0 0 0 6px;
+    border: 0;
+    border-left: 1px solid #55722a66;
+    background: transparent;
+  }
+  .a-summary .hero-stat {
+    grid-template-columns: auto 1fr auto;
+    grid-template-rows: auto;
+    justify-content: stretch;
+    gap: 5px;
+    min-height: clamp(16px, 3cqh, 26px);
+    color: #162916;
+    border: 0;
+    text-align: left;
+  }
+  .a-summary .hero-stat + .hero-stat { border-left: 0; }
+  .a-summary .hero-stat b { grid-column: 3; grid-row: 1; justify-self: end; font-size: clamp(13px, 2.3cqh, 17px); }
+  .a-summary .hero-stat i, .a-summary .hero-stat > span { grid-row: 1; }
+  .a-summary .hero-stat > span { font-size: 12px; color: #1a2d19; }
+  .a-hero .hero-date, .a-hero .period-toggle button { min-height: clamp(24px, 4.2cqh, 33px); }
+  .a-device-foot { margin-block: 0; }
+  .a-offline-entry { min-height: clamp(24px, 4.5cqh, 36px); }
+  .a-home .a-sh h2 { font-size: clamp(16px, 2.7cqh, 19px); }
+  .a-home .a-sh { min-height: 0; margin: 0; }
+  .a-home .a-sh > button { min-height: clamp(23px, 4cqh, 32px); }
+  .a-queue { padding: clamp(2px, .8cqh, 6px) 1px; }
+  .a-queue .a-task { min-height: clamp(36px, 6.4cqh, 51px); gap: 2px; }
+  .a-task-top { height: clamp(19px, 3.4cqh, 24px); }
+  .a-task-top svg { width: clamp(18px, 3.3cqh, 24px); height: auto; }
+  .a-habit { padding: clamp(3px, 1.1cqh, 9px) 8px; }
+  .a-habit-label i { width: clamp(20px, 3.6cqh, 28px); height: clamp(20px, 3.6cqh, 28px); }
+  .a-habit-label i svg { width: 75%; height: auto; }
+  .a-habit-label b { font-size: clamp(13px, 2.4cqh, 15px); }
+  .a-habit-status { min-height: 0; margin-top: 2px; padding-top: 2px; }
+  .a-habit-status strong { font-size: 15px; }
+  .a-trade .a-sh { padding: 3px 10px; }
+  .a-trade-periods button { min-height: clamp(23px, 4cqh, 33px); }
+  .a-home .a-claim {
+    display: grid;
+    grid-template-columns: max-content 1fr 1fr 24px;
+    grid-template-rows: auto auto;
+    align-items: center;
+    gap: 3px 5px;
+    padding: clamp(5px, 1.1cqh, 9px) 8px;
+  }
+  .a-claim button.a-claim-top { width: auto; font-size: 14px; }
+  .a-claim .a-loss-line, .a-claim .a-loss-paid { flex-direction: column; align-items: flex-start; gap: 0; margin: 0; }
+  .a-claim .a-loss-field { font-size: 12px; white-space: nowrap; }
+  .a-claim .a-loss-help { width: 21px; min-height: 22px; }
+  .a-claim .a-loss-line strong, .a-claim .a-loss-paid > span:last-child { font: 650 clamp(14px, 2.4cqh, 18px)/1.2 var(--num); color: var(--ink); }
+  .a-claim .a-progress { grid-area: 2/1/3/-1; margin: 0; height: 3px; }
+  .a-claim .a-claim-breakdown { position: relative; inset: auto; grid-area: 1/4; width: 24px; height: 35px; padding: 0; }
+}
+@container home-panel (max-height: 730px) {
+  /* Each metric gets one row: name, current value and previous-period value. */
+  .a-trade .a-trade-grid { display: block; margin: 0 9px; }
+  .a-trade .a-trade-cell {
+    grid-template-columns: minmax(0, .9fr) minmax(0, 1fr) minmax(0, .96fr);
+    align-items: center;
+    gap: 2px;
+    padding: clamp(1px, calc(1.4cqh - 5px), 4px) 0;
+    border: 0;
+  }
+  .a-trade .a-trade-cell + .a-trade-cell { border-top: 1px solid #4c703d40; }
+  .a-trade .a-trade-label { min-height: 21px; padding-right: 19px; font-size: 12px; }
+  .a-trade .a-metric-help { right: 0; width: 21px; height: 21px; }
+  .a-trade .a-metric-help > span { width: 13px; height: 13px; font-size: 10px; }
+  .a-trade .a-trade-number { justify-content: flex-end; gap: 2px; }
+  .a-trade .a-trade-number strong { font-size: clamp(14px, 2.7cqh, 17px); }
+  .a-trade .a-trade-previous { text-align: right; white-space: nowrap; font-size: 12px; }
+}
+@container home-panel (max-height: 530px) {
+  html:not(.overview-child) #view { padding-block: 1px 1px; }
+  .a-home { gap: 3px; min-height: calc(100cqh - 2px); }
+  .a-title h1 { font-size: 19px; }
+  .a-quick button { min-height: 24px; }
+  .a-home .a-hero { padding-block: 2px; row-gap: 1px; }
+  .a-hero .hero-date, .a-hero .period-toggle button { min-height: 21px; }
+  .a-summary .hero-stat { min-height: 16px; line-height: 1; }
+  .a-summary .metric-socket { padding-block: .04em; }
+  .a-offline-entry { min-height: 22px; }
+  .a-home .a-sh > button { min-height: 22px; }
+  .a-queue { padding-block: 1px; }
+  .a-queue .a-task { min-height: 34px; gap: 1px; }
+  .a-habit { padding-block: 2px; }
+  .a-habit-label i { width: 20px; height: 20px; }
+  .a-habit-status { margin: 0; padding: 0; }
+  .a-trade .a-sh { padding-block: 1px; }
+  .a-trade-periods button { min-height: 22px; }
+  .a-trade .a-trade-cell { padding-block: 0; }
+  .a-claim .a-loss-help { min-height: 19px; }
+  .a-home .a-claim { padding-block: 3px; }
+}
+
+@container home-panel (min-width: 540px) and (max-height: 530px) {
+  .a-home {
+    display: grid;
+    align-content: space-between;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-areas: "title title" "equipment trade" "tasks habits" "loss loss";
+    gap: 3px 12px;
+  }
+  .a-home > section + section, .a-home .a-operations { margin-top: 0; }
+  .a-title { grid-area: title; }
+  .a-operations { grid-area: equipment; }
+  .a-home > section:has(.a-queue) { grid-area: tasks; }
+  .a-home .a-habits { grid-area: habits; align-items: stretch; }
+  .a-trade { grid-area: trade; }
+  .a-claim { grid-area: loss; }
+}
+@container home-panel (min-width: 540px) and (max-height: 280px) {
+  /* Two independent columns avoid a short row inheriting its taller neighbour's height. */
+  .a-home {
+    display: block;
+    height: calc(100cqh - 2px);
+    min-height: 228px;
+    columns: 2;
+    column-gap: 10px;
+    column-fill: auto;
+  }
+  .a-home > * { break-inside: avoid; }
+  .a-home > section { margin: 2px 0 0; }
+  .a-home > .a-habits { break-before: column; margin: 0; }
+  .a-home .a-hero { grid-template-columns: minmax(0, 1fr) auto minmax(98px, .9fr); }
+  .a-summary .hero-stat { gap: 3px; }
+  .a-trade .a-trade-cell { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, .95fr); }
+  .a-home .a-hero-head { gap: 2px; }
+  .a-hero-head h2 { font-size: 14px; }
+  .a-hero .period-toggle button { min-width: 27px; }
+  .a-hero .a-rate .rate-value { font-size: 24px; }
+  .a-hero .a-product { margin: 0 2px; }
+}
+
+/* Keep the business index on screen while the selected category changes. */
+.ma-compact {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: clamp(6px, 1.35dvh, 12px) 14px;
+  align-items: center;
+}
+.ma-compact .ma-title { margin: 0; }
+.ma-compact .ma-title h1, html:not(.overview-child) .pa-page #pa-title {
+  font-size: clamp(19px, 2.8dvh, 22px);
+  line-height: 1.2;
+}
+.ma-compact .ma-search { height: 42px; padding-inline: 10px; }
+.ma-compact .ma-index-head, .ma-compact .ma-panels { grid-column: 1 / -1; }
+.ma-compact .ma-index-head { margin: 0; }
+.ma-compact .ma-index-head h2 { font-size: 16px; }
+.ma-compact .ma-panels {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-auto-flow: row dense;
+  gap: clamp(5px, 1dvh, 10px);
+  align-content: start;
+}
+.ma-compact .ma-featured, .ma-compact .ma-panel:has(.ma-heading[aria-expanded="true"]),
+.ma-compact .ma-empty { grid-column: 1 / -1; }
+.ma-compact .ma-featured { padding: 8px 9px; }
+.ma-compact .ma-featured h2 { margin-bottom: 6px; }
+.ma-compact .ma-shortcut { min-height: 52px; padding: 4px; gap: 2px; }
+.ma-compact .ma-panel .ma-heading { min-height: 50px; gap: 5px; padding: 5px 8px; }
+.ma-compact .ma-cover-icon { width: 26px; height: 28px; border-radius: 8px; }
+.ma-compact .ma-cover-icon svg { width: 19px; height: 19px; }
+.ma-compact .ma-cover-title { font-size: 15px; }
+.ma-compact .ma-count { margin-right: 0; }
+.ma-compact .ma-expander { width: 16px; height: 16px; }
+.ma-compact .ma-list { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.ma-compact .ma-entry { min-height: 46px; justify-content: center; gap: 4px; padding: 4px 2px; }
+.ma-compact .ma-entry-symbol { width: 18px; }
+.ma-compact .ma-entry-symbol svg { width: 17px; height: 17px; }
+.ma-compact .ma-entry > span:last-child { font-size: 14px; }
+.ma-compact .ma-entry:last-child:nth-child(odd) { grid-column: auto; }
+
+/* Search can return every business; only its results need to scroll. */
+#view:has(.ma-compact[data-searching="true"]) { height: 100%; }
+.ma-compact[data-searching="true"] { height: 100%; grid-template-rows: auto auto minmax(0, 1fr); }
+.ma-compact[data-searching="true"] .ma-panels { align-self: stretch; overflow-y: auto; grid-auto-rows: max-content; }
+
+html:not(.overview-child) .pa-page #pa-title { margin: 0 0 8px; }
+html:not(.overview-child) .pa-panels { gap: 9px; margin-top: 12px; }
+html:not(.overview-child) .pa-tools { padding: 8px 10px; }
+html:not(.overview-child) .pa-tools h2 { margin-bottom: 3px; }
+
+@media (max-height: 720px) {
+  .ma-compact { row-gap: 5px; }
+  .ma-compact .ma-panels { gap: 5px; }
+  .ma-compact .ma-featured { padding: 6px; }
+  .ma-compact .ma-featured h2 { margin-bottom: 4px; }
+  .ma-compact .ma-shortcut {
+    grid-template-columns: auto auto;
+    align-items: center;
+    justify-content: center;
+    column-gap: 3px;
+    min-height: 46px;
+  }
+  .ma-compact .ma-shortcut-icon, .ma-compact .ma-shortcut-icon svg { width: 16px; height: 16px; }
+  .ma-compact .ma-shortcut small { grid-column: 1 / -1; }
+  .ma-compact .ma-panel .ma-heading { min-height: 44px; }
+  .ma-compact .ma-entry { min-height: 44px; }
+  html:not(.overview-child) .pa-account { padding-top: 10px; }
+  html:not(.overview-child) .pa-page .pa-wallet { min-height: 48px; padding-block: 5px; }
+  html:not(.overview-child) .pa-money { flex-direction: row; align-items: center; gap: 7px; }
+  html:not(.overview-child) .pa-money strong { font-size: 25px; }
+  html:not(.overview-child) .pa-panels { gap: 6px; margin-top: 8px; }
+  html:not(.overview-child) .pa-tools { padding: 5px 9px; }
+  html:not(.overview-child) .pa-tools h2 { margin: 0; font-size: 15px; }
+  html:not(.overview-child) .pa-page .pa-tool { min-height: 44px; padding: 3px 1px; gap: 3px; }
+  html:not(.overview-child) .pa-tool-icon svg { width: 18px; height: 18px; }
+}
+@media (max-width: 355px) {
+  .ma-compact .ma-panel .ma-heading { gap: 3px; padding-inline: 5px; }
+  .ma-compact .ma-cover-title { font-size: 14px; }
+  .ma-compact .ma-count { font-size: 11px; }
+  .ma-compact .ma-entry-symbol, .ma-compact .ma-entry-symbol svg { width: 16px; }
+  .ma-compact .ma-entry > span:last-child { font-size: 13px; }
+}
+@media (max-height: 620px) {
+  html:not(.overview-child) #view:has(.ma-compact, .pa-page) { padding-bottom: 8px; }
+  .ma-compact .ma-list:has(> :nth-child(7)) { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .ma-compact .ma-list:has(> :nth-child(7)) .ma-entry { flex-direction: column; gap: 1px; }
+}
+
+@media (orientation: landscape) and (max-height: 540px) {
+  .ma-compact { max-width: none; grid-template-columns: auto minmax(100px, 1fr) auto; }
+  .ma-compact .ma-index-head { grid-column: 3; }
+  .ma-compact .ma-panels { grid-template-columns: minmax(0, 1fr) repeat(2, minmax(0, 1.15fr)); }
+  .ma-compact .ma-featured { grid-column: 1; grid-row: 1 / span 3; }
+  .ma-compact .ma-panel:has(.ma-heading[aria-expanded="true"]) { grid-column: 2 / -1; }
+  .ma-compact .ma-featured .ma-shortcuts { grid-template-columns: 1fr; gap: 4px; }
+  .ma-compact .ma-shortcut { grid-template-columns: auto auto 1fr; padding-inline: 7px; }
+  .ma-compact .ma-shortcut small { grid-column: auto; justify-self: end; }
+  .ma-compact .ma-list, .ma-compact .ma-list:has(> :nth-child(7)) {
+    grid-template-columns: repeat(auto-fit, minmax(64px, 1fr));
+  }
+  .ma-compact .ma-entry { flex-direction: column; gap: 0; }
+  .ma-compact .ma-entry > span:last-child { font-size: 13px; }
+  .ma-compact[data-searching="true"] { grid-template-rows: auto minmax(0, 1fr); }
+  .ma-compact[data-searching="true"] .ma-panels { display: flex; }
+  .ma-compact[data-searching="true"] .ma-panels > * { flex: none; }
+  html:not(.overview-child) .pa-page {
+    max-width: none;
+    display: grid;
+    grid-template-columns: minmax(0, .86fr) minmax(0, 1.14fr);
+    gap: 5px 12px;
+    align-content: start;
+  }
+  html:not(.overview-child) .pa-page #pa-title { margin: 0; }
+  html:not(.overview-child) .pa-account { grid-column: 1; align-self: start; }
+  html:not(.overview-child) .pa-panels { grid-column: 2; grid-row: 1 / span 2; margin: 0; }
+  html:not(.overview-child) .pa-page .pa-tool { flex-direction: row; }
+}
+@media (orientation: landscape) and (max-width: 720px) and (max-height: 420px) {
+  .ma-compact { gap: 4px 10px; }
+  .ma-compact .ma-search { height: 36px; }
+  .ma-compact .ma-panels { grid-template-columns: minmax(0, .84fr) repeat(2, minmax(0, 1.2fr)); gap: 3px; }
+  .ma-compact .ma-panel .ma-heading { min-height: 36px; padding-block: 3px; }
+  .ma-compact .ma-shortcut { grid-template-columns: auto 1fr; min-height: 40px; padding-block: 1px; }
+  .ma-compact .ma-shortcut small { grid-column: 1 / -1; justify-self: center; }
+  .ma-compact .ma-list, .ma-compact .ma-list:has(> :nth-child(7)) {
+    grid-template-columns: repeat(auto-fit, minmax(49px, 1fr));
+  }
+  .ma-compact .ma-entry { min-height: 40px; padding: 1px; }
+  .ma-compact .ma-entry > span:last-child { font-size: 12px; }
+  html:not(.overview-child) .pa-page { column-gap: 8px; }
+  html:not(.overview-child) .pa-account { padding: 8px 10px 0; }
+  html:not(.overview-child) .pa-ident-title { gap: 5px; }
+  html:not(.overview-child) .pa-avatar { width: 30px; height: 30px; }
+  html:not(.overview-child) .pa-ident-text h2 { font-size: 18px; }
+  html:not(.overview-child) .pa-page .pa-wallet { width: calc(100% + 20px); margin-inline: -10px; padding-inline: 8px; }
+  html:not(.overview-child) .pa-money { flex-direction: column; align-items: start; gap: 1px; }
+  html:not(.overview-child) .pa-panels { gap: 4px; }
+  html:not(.overview-child) .pa-tools { padding: 3px 6px; }
+  html:not(.overview-child) .pa-tools h2 { font-size: 14px; }
+  html:not(.overview-child) .pa-page .pa-tool {
+    flex-direction: column; gap: 1px; padding: 1px; font-size: 13px;
+  }
+}
 </style></head>
 <body>
 <div id="board" hidden>
@@ -3366,6 +3766,7 @@ html[data-device-hub] #board.is-overview #frames {
     { title: '财务管理', symbol: '活动奖励', entries: ['活动奖励'] },
   ];
   const fullPage = new URLSearchParams(location.search).get('view') === 'overview-child';
+  const singleCategory = document.documentElement.hasAttribute('data-device-hub') && !fullPage;
   const openGroups = new Set(fullPage ? groups.map((_, index) => index) : [1]);
   const featureHints = {'商机':'3 公里内', '加薪答题':'本期试卷', '销售培训':'课件与视频'};
   const keywords = {'商机':'附近 商户 门店 位置 定位 装机 商户车', '加薪答题':'考试 选择题 试卷 积分 知识库', '销售培训':'学习 文案 话术 PPT 课件 视频'};
@@ -3453,7 +3854,7 @@ html[data-device-hub] #board.is-overview #frames {
 
   window.renderManage = function renderManage() {
     const matches = searchResults();
-    return `<section class="ma-page" aria-labelledby="ma-title">
+    return `<section class="ma-page${singleCategory ? ' ma-compact' : ''}" data-searching="${Boolean(query.trim())}" aria-labelledby="ma-title">
       <header class="ma-title"><h1 id="ma-title">业务中心</h1></header>
       <div class="ma-search">${icon('search', 20)}
         <input type="text" inputmode="search" enterkeyhint="search" autocomplete="off" aria-label="搜索业务功能"
@@ -3467,6 +3868,7 @@ html[data-device-hub] #board.is-overview #frames {
 
   function update(page) {
     const matches = searchResults();
+    page.dataset.searching = String(Boolean(query.trim()));
     page.querySelector('[data-ma-clear]').hidden = !query;
     page.querySelector('[data-ma-status]').textContent = info(matches);
     page.querySelector('.ma-panels').innerHTML = panels(matches);
@@ -3490,6 +3892,13 @@ html[data-device-hub] #board.is-overview #frames {
       const index = Number(button.dataset.maCategory);
       const wasOpen = expanded(index);
       const states = query.trim() ? searchCollapsed : openGroups;
+      if (singleCategory && !query.trim() && !wasOpen) {
+        for (const previous of openGroups) {
+          page.querySelector(`[data-ma-category="${previous}"]`).setAttribute('aria-expanded', 'false');
+          page.querySelector('#ma-list-' + previous).hidden = true;
+        }
+        openGroups.clear();
+      }
       if (states.has(index)) states.delete(index);
       else states.add(index);
       button.setAttribute('aria-expanded', String(!wasOpen));
@@ -3812,6 +4221,7 @@ html[data-device-hub] #board.is-overview #frames {
   const fixedScreen = Boolean(initialRoute);
   const overview = params.get('view') === 'overview';
   const overviewChild = params.get('view') === 'overview-child' && Object.hasOwn(routes, initialRoute);
+  const previewPhone = params.get('view') === 'phone-preview' && Object.hasOwn(routes, initialRoute);
   const overviewFrames = new Map();
   const reportedFrames = new Set();
   const frameOrigin = location.protocol === 'file:' ? 'null' : location.origin;
@@ -3968,7 +4378,8 @@ html[data-device-hub] #board.is-overview #frames {
           frame.className='frame';
           const iframe=document.createElement('iframe');
           iframe.title=(key==='manage'?'业务中心':name)+'交互预览';
-          iframe.src=screenURL(overview?'overview-child':'',key);
+          const previewMode = document.documentElement.hasAttribute('data-device-hub') ? 'phone-preview' : 'overview-child';
+          iframe.src=screenURL(overview ? previewMode : '', key);
           frame.append(iframe);
           if(overview){
             const column=document.createElement('section'), heading=document.createElement('h2');
@@ -4040,7 +4451,7 @@ html[data-device-hub] #board.is-overview #frames {
     if(window.ResizeObserver)new ResizeObserver(sizeOverview).observe(byId('frames'));
   }
   configure();
-  if(overviewChild && window.parent!==window){
+  if((overviewChild || previewPhone) && window.parent!==window){
     let lastHeight=0;
     function reportHeight(){
       const height=Math.ceil(byId('app').getBoundingClientRect().height);
