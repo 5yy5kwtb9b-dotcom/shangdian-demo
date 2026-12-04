@@ -1399,7 +1399,7 @@ html[data-device-hub]:not(.overview-child) #scroller:has(.a-home) {
     padding-block: 3px 5px;
   }
   .a-home {
-    --home-gap: clamp(3px, calc(4cqh - 15px), 13px);
+    --home-gap: clamp(2px, calc(3cqh - 17px), 9px);
     display: flex;
     flex-direction: column;
     gap: var(--home-gap);
@@ -1470,19 +1470,21 @@ html[data-device-hub]:not(.overview-child) #scroller:has(.a-home) {
   .a-trade-periods button { min-height: clamp(23px, 4cqh, 33px); }
   .a-home .a-claim {
     display: grid;
-    grid-template-columns: max-content 1fr 1fr 24px;
-    grid-template-rows: auto auto;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-areas: "heading heading" "total paid" "progress progress";
     align-items: center;
-    gap: 3px 5px;
-    padding: clamp(5px, 1.1cqh, 9px) 8px;
+    gap: 3px 12px;
+    padding: clamp(5px, 1.1cqh, 10px) 13px;
   }
-  .a-claim button.a-claim-top { width: auto; font-size: 14px; }
+  .a-claim button.a-claim-top { grid-area: heading; width: auto; justify-self: start; font-size: clamp(17px, 2.6cqh, 20px); line-height: 1.15; }
+  .a-claim .a-loss-line { grid-area: total; }
+  .a-claim .a-loss-paid { grid-area: paid; }
   .a-claim .a-loss-line, .a-claim .a-loss-paid { flex-direction: column; align-items: flex-start; gap: 0; margin: 0; }
-  .a-claim .a-loss-field { font-size: 12px; white-space: nowrap; }
-  .a-claim .a-loss-help { width: 21px; min-height: 22px; }
-  .a-claim .a-loss-line strong, .a-claim .a-loss-paid > span:last-child { font: 650 clamp(14px, 2.4cqh, 18px)/1.2 var(--num); color: var(--ink); }
-  .a-claim .a-progress { grid-area: 2/1/3/-1; margin: 0; height: 3px; }
-  .a-claim .a-claim-breakdown { position: relative; inset: auto; grid-area: 1/4; width: 24px; height: 35px; padding: 0; }
+  .a-claim .a-loss-field { font-size: 13px; white-space: nowrap; }
+  .a-claim .a-loss-help { width: 25px; min-height: 24px; }
+  .a-claim .a-loss-line strong, .a-claim .a-loss-paid > span:last-child { font: 680 clamp(21px, 3.4cqh, 27px)/1.12 var(--num); color: var(--ink); font-variant-numeric: tabular-nums; }
+  .a-claim .a-progress { grid-area: progress; margin: 0; height: 4px; }
+  .a-claim .a-claim-breakdown { position: relative; inset: auto; grid-area: heading; justify-self: end; width: 34px; height: 26px; padding: 0; }
 }
 @container home-panel (max-height: 730px) {
   /* Each metric gets one row: name, current value and previous-period value. */
@@ -1502,7 +1504,7 @@ html[data-device-hub]:not(.overview-child) #scroller:has(.a-home) {
   .a-trade .a-trade-number strong { font-size: clamp(14px, 2.7cqh, 17px); }
   .a-trade .a-trade-previous { text-align: right; white-space: nowrap; font-size: 12px; }
 }
-@container home-panel (max-height: 530px) {
+@container home-panel (max-height: 600px) {
   html:not(.overview-child) #view { padding-block: 1px 1px; }
   .a-home { gap: 3px; min-height: calc(100cqh - 2px); }
   .a-title h1 { font-size: 19px; }
@@ -1540,6 +1542,13 @@ html[data-device-hub]:not(.overview-child) #scroller:has(.a-home) {
   .a-home .a-habits { grid-area: habits; align-items: stretch; }
   .a-trade { grid-area: trade; }
   .a-claim { grid-area: loss; }
+  .a-home .a-claim {
+    grid-template-columns: auto minmax(0, 1fr) minmax(0, 1fr) auto;
+    grid-template-areas: "heading total paid more" "progress progress progress progress";
+    gap: 2px 7px;
+    padding-inline: 8px;
+  }
+  .a-claim .a-claim-breakdown { grid-area: more; width: 26px; }
 }
 @container home-panel (min-width: 540px) and (max-height: 280px) {
   /* Two independent columns avoid a short row inheriting its taller neighbour's height. */
@@ -1562,53 +1571,128 @@ html[data-device-hub]:not(.overview-child) #scroller:has(.a-home) {
   .a-hero .period-toggle button { min-width: 27px; }
   .a-hero .a-rate .rate-value { font-size: 24px; }
   .a-hero .a-product { margin: 0 2px; }
+  .a-home .a-claim {
+    grid-template-columns: auto minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-areas: "heading total paid" "more total paid" "progress progress progress";
+    column-gap: 5px;
+  }
+  .a-claim .a-claim-breakdown { height: 18px; justify-self: start; }
 }
 
-/* Keep the business index on screen while the selected category changes. */
+/* Keep the five full-width category cards from the original business index. */
 .ma-compact {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
-  gap: clamp(6px, 1.35dvh, 12px) 14px;
   align-items: center;
+  gap: clamp(4px, 1cqh, 10px) 14px;
 }
-.ma-compact .ma-title { margin: 0; }
+.ma-compact .ma-title, .ma-compact .ma-index-head { margin: 0; }
 .ma-compact .ma-title h1, html:not(.overview-child) .pa-page #pa-title {
   font-size: clamp(19px, 2.8dvh, 22px);
   line-height: 1.2;
 }
-.ma-compact .ma-search { height: 42px; padding-inline: 10px; }
+.ma-compact .ma-search { height: clamp(36px, 6cqh, 44px); padding-inline: 10px; }
 .ma-compact .ma-index-head, .ma-compact .ma-panels { grid-column: 1 / -1; }
-.ma-compact .ma-index-head { margin: 0; }
 .ma-compact .ma-index-head h2 { font-size: 16px; }
-.ma-compact .ma-panels {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  grid-auto-flow: row dense;
-  gap: clamp(5px, 1dvh, 10px);
-  align-content: start;
+.ma-compact .ma-panels { gap: clamp(4px, 1cqh, 10px); }
+.ma-compact .ma-panels > * { flex: none; }
+.ma-compact .ma-panel .ma-heading {
+  min-height: clamp(40px, calc(10cqh - 8px), 66px);
+  padding: clamp(3px, calc(2cqh - 7px), 11px) 14px;
 }
-.ma-compact .ma-featured, .ma-compact .ma-panel:has(.ma-heading[aria-expanded="true"]),
-.ma-compact .ma-empty { grid-column: 1 / -1; }
+.ma-compact .ma-cover-icon {
+  width: clamp(30px, 5cqh, 36px);
+  height: clamp(30px, 5cqh, 36px);
+}
+.ma-compact .ma-entry { min-height: clamp(36px, calc(10cqh - 31px), 57px); padding-block: 4px; }
 .ma-compact .ma-featured { padding: 8px 9px; }
 .ma-compact .ma-featured h2 { margin-bottom: 6px; }
 .ma-compact .ma-shortcut { min-height: 52px; padding: 4px; gap: 2px; }
-.ma-compact .ma-panel .ma-heading { min-height: 50px; gap: 5px; padding: 5px 8px; }
-.ma-compact .ma-cover-icon { width: 26px; height: 28px; border-radius: 8px; }
-.ma-compact .ma-cover-icon svg { width: 19px; height: 19px; }
-.ma-compact .ma-cover-title { font-size: 15px; }
-.ma-compact .ma-count { margin-right: 0; }
-.ma-compact .ma-expander { width: 16px; height: 16px; }
-.ma-compact .ma-list { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-.ma-compact .ma-entry { min-height: 46px; justify-content: center; gap: 4px; padding: 4px 2px; }
-.ma-compact .ma-entry-symbol { width: 18px; }
-.ma-compact .ma-entry-symbol svg { width: 17px; height: 17px; }
-.ma-compact .ma-entry > span:last-child { font-size: 14px; }
-.ma-compact .ma-entry:last-child:nth-child(odd) { grid-column: auto; }
 
-/* Search can return every business; only its results need to scroll. */
+/* Search can return all 28 entries; only the results list scrolls. */
 #view:has(.ma-compact[data-searching="true"]) { height: 100%; }
 .ma-compact[data-searching="true"] { height: 100%; grid-template-rows: auto auto minmax(0, 1fr); }
-.ma-compact[data-searching="true"] .ma-panels { align-self: stretch; overflow-y: auto; grid-auto-rows: max-content; }
+.ma-compact[data-searching="true"] .ma-panels { align-self: stretch; overflow-y: auto; }
+
+@container main-screen (min-height: 681px) and (max-height: 815px) {
+  .ma-compact .ma-list:has(> :nth-child(7)) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .ma-compact .ma-list:has(> :nth-child(7)) .ma-entry { padding-inline: 5px; gap: 4px; }
+}
+@container main-screen (max-height: 680px) {
+  .ma-compact { row-gap: 4px; }
+  .ma-compact .ma-panels { gap: 4px; }
+  .ma-compact .ma-featured { padding: 5px 8px; }
+  .ma-compact .ma-featured h2 { margin-bottom: 3px; }
+  .ma-compact .ma-shortcut { grid-template-columns: auto auto; justify-content: center; align-items: center; min-height: 40px; padding-block: 2px; }
+  .ma-compact .ma-shortcut-icon, .ma-compact .ma-shortcut-icon svg { width: 16px; height: 16px; }
+  .ma-compact .ma-shortcut small { grid-column: 1 / -1; }
+  .ma-compact .ma-list { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .ma-compact .ma-entry { gap: 3px; padding-inline: 4px; justify-content: center; }
+  .ma-compact .ma-entry:last-child:nth-child(odd) { grid-column: auto; }
+  .ma-compact .ma-entry-symbol, .ma-compact .ma-entry-symbol svg { width: 18px; }
+  .ma-compact .ma-entry > span:last-child { font-size: 14px; }
+}
+@container main-screen (max-height: 530px) {
+  .ma-compact .ma-list:has(> :nth-child(7)) { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .ma-compact .ma-list:has(> :nth-child(7)) .ma-entry { flex-direction: column; gap: 0; padding-block: 1px; font-size: 13px; }
+}
+
+/* In landscape the category stack stays in order, alongside shortcuts and the open list. */
+@media (orientation: landscape) and (max-height: 540px) {
+  .ma-compact {
+    max-width: none;
+    grid-template-columns: auto minmax(100px, 1fr) auto;
+    gap: 4px 12px;
+  }
+  .ma-compact .ma-index-head { grid-column: 3; }
+  .ma-compact[data-searching="false"] .ma-panels {
+    display: grid;
+    grid-template-columns: minmax(0, .85fr) minmax(0, 1.3fr);
+    grid-template-rows: repeat(5, minmax(0, auto));
+    grid-auto-flow: row dense;
+    gap: 3px 10px;
+  }
+  .ma-compact[data-searching="false"] .ma-featured {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    align-self: start;
+  }
+  .ma-compact[data-searching="false"] .ma-panel { display: contents; }
+  .ma-compact[data-searching="false"] .ma-panel h2 {
+    grid-column: 1;
+    overflow: hidden;
+    border: 1px solid var(--ma-stroke);
+    border-radius: 15px;
+  }
+  .ma-compact[data-searching="false"] .ma-panel h2:has([aria-expanded="true"]) { border-color: #b9c99e; }
+  .ma-compact[data-searching="false"] .ma-panel .ma-heading { min-height: clamp(32px, 13.5cqh, 52px); height: 100%; }
+  .ma-compact .ma-cover-icon { width: clamp(24px, 9cqh, 34px); height: clamp(24px, 9cqh, 34px); }
+  .ma-compact[data-searching="false"] .ma-list {
+    grid-column: 2;
+    grid-row: 3 / span 3;
+    align-self: start;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    border: 1px solid var(--ma-stroke);
+    border-radius: 12px;
+    overflow: hidden;
+  }
+  .ma-compact[data-searching="false"] .ma-entry {
+    min-height: clamp(30px, 11cqh, 46px);
+    padding: 2px 3px;
+    flex-direction: row;
+    gap: 3px;
+  }
+  .ma-compact[data-searching="false"] .ma-list:has(> :nth-child(7)) { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .ma-compact[data-searching="false"] .ma-list:has(> :nth-child(7)) .ma-entry {
+    flex-direction: column; gap: 0; padding-block: 0;
+  }
+  .ma-compact[data-searching="true"] { grid-template-rows: auto minmax(0, 1fr); }
+}
+
+@media (orientation: landscape) and (max-height: 345px) {
+  html:not(.overview-child) #view:has(.ma-compact) { padding-bottom: 1px; }
+  .ma-compact .ma-panel .ma-heading { padding-block: 2px; }
+}
 
 html:not(.overview-child) .pa-page #pa-title { margin: 0 0 8px; }
 html:not(.overview-child) .pa-panels { gap: 9px; margin-top: 12px; }
@@ -1616,21 +1700,6 @@ html:not(.overview-child) .pa-tools { padding: 8px 10px; }
 html:not(.overview-child) .pa-tools h2 { margin-bottom: 3px; }
 
 @media (max-height: 720px) {
-  .ma-compact { row-gap: 5px; }
-  .ma-compact .ma-panels { gap: 5px; }
-  .ma-compact .ma-featured { padding: 6px; }
-  .ma-compact .ma-featured h2 { margin-bottom: 4px; }
-  .ma-compact .ma-shortcut {
-    grid-template-columns: auto auto;
-    align-items: center;
-    justify-content: center;
-    column-gap: 3px;
-    min-height: 46px;
-  }
-  .ma-compact .ma-shortcut-icon, .ma-compact .ma-shortcut-icon svg { width: 16px; height: 16px; }
-  .ma-compact .ma-shortcut small { grid-column: 1 / -1; }
-  .ma-compact .ma-panel .ma-heading { min-height: 44px; }
-  .ma-compact .ma-entry { min-height: 44px; }
   html:not(.overview-child) .pa-account { padding-top: 10px; }
   html:not(.overview-child) .pa-page .pa-wallet { min-height: 48px; padding-block: 5px; }
   html:not(.overview-child) .pa-money { flex-direction: row; align-items: center; gap: 7px; }
@@ -1641,36 +1710,8 @@ html:not(.overview-child) .pa-tools h2 { margin-bottom: 3px; }
   html:not(.overview-child) .pa-page .pa-tool { min-height: 44px; padding: 3px 1px; gap: 3px; }
   html:not(.overview-child) .pa-tool-icon svg { width: 18px; height: 18px; }
 }
-@media (max-width: 355px) {
-  .ma-compact .ma-panel .ma-heading { gap: 3px; padding-inline: 5px; }
-  .ma-compact .ma-cover-title { font-size: 14px; }
-  .ma-compact .ma-count { font-size: 11px; }
-  .ma-compact .ma-entry-symbol, .ma-compact .ma-entry-symbol svg { width: 16px; }
-  .ma-compact .ma-entry > span:last-child { font-size: 13px; }
-}
-@media (max-height: 620px) {
-  html:not(.overview-child) #view:has(.ma-compact, .pa-page) { padding-bottom: 8px; }
-  .ma-compact .ma-list:has(> :nth-child(7)) { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-  .ma-compact .ma-list:has(> :nth-child(7)) .ma-entry { flex-direction: column; gap: 1px; }
-}
 
 @media (orientation: landscape) and (max-height: 540px) {
-  .ma-compact { max-width: none; grid-template-columns: auto minmax(100px, 1fr) auto; }
-  .ma-compact .ma-index-head { grid-column: 3; }
-  .ma-compact .ma-panels { grid-template-columns: minmax(0, 1fr) repeat(2, minmax(0, 1.15fr)); }
-  .ma-compact .ma-featured { grid-column: 1; grid-row: 1 / span 3; }
-  .ma-compact .ma-panel:has(.ma-heading[aria-expanded="true"]) { grid-column: 2 / -1; }
-  .ma-compact .ma-featured .ma-shortcuts { grid-template-columns: 1fr; gap: 4px; }
-  .ma-compact .ma-shortcut { grid-template-columns: auto auto 1fr; padding-inline: 7px; }
-  .ma-compact .ma-shortcut small { grid-column: auto; justify-self: end; }
-  .ma-compact .ma-list, .ma-compact .ma-list:has(> :nth-child(7)) {
-    grid-template-columns: repeat(auto-fit, minmax(64px, 1fr));
-  }
-  .ma-compact .ma-entry { flex-direction: column; gap: 0; }
-  .ma-compact .ma-entry > span:last-child { font-size: 13px; }
-  .ma-compact[data-searching="true"] { grid-template-rows: auto minmax(0, 1fr); }
-  .ma-compact[data-searching="true"] .ma-panels { display: flex; }
-  .ma-compact[data-searching="true"] .ma-panels > * { flex: none; }
   html:not(.overview-child) .pa-page {
     max-width: none;
     display: grid;
@@ -1678,23 +1719,18 @@ html:not(.overview-child) .pa-tools h2 { margin-bottom: 3px; }
     gap: 5px 12px;
     align-content: start;
   }
-  html:not(.overview-child) .pa-page #pa-title { margin: 0; }
+  @media (orientation: landscape) and (max-height: 345px) {
+  html:not(.overview-child) #view:has(.ma-compact) { padding-bottom: 1px; }
+  .ma-compact .ma-panel .ma-heading { padding-block: 2px; }
+}
+
+html:not(.overview-child) .pa-page #pa-title { margin: 0; }
   html:not(.overview-child) .pa-account { grid-column: 1; align-self: start; }
   html:not(.overview-child) .pa-panels { grid-column: 2; grid-row: 1 / span 2; margin: 0; }
   html:not(.overview-child) .pa-page .pa-tool { flex-direction: row; }
 }
+
 @media (orientation: landscape) and (max-width: 720px) and (max-height: 420px) {
-  .ma-compact { gap: 4px 10px; }
-  .ma-compact .ma-search { height: 36px; }
-  .ma-compact .ma-panels { grid-template-columns: minmax(0, .84fr) repeat(2, minmax(0, 1.2fr)); gap: 3px; }
-  .ma-compact .ma-panel .ma-heading { min-height: 36px; padding-block: 3px; }
-  .ma-compact .ma-shortcut { grid-template-columns: auto 1fr; min-height: 40px; padding-block: 1px; }
-  .ma-compact .ma-shortcut small { grid-column: 1 / -1; justify-self: center; }
-  .ma-compact .ma-list, .ma-compact .ma-list:has(> :nth-child(7)) {
-    grid-template-columns: repeat(auto-fit, minmax(49px, 1fr));
-  }
-  .ma-compact .ma-entry { min-height: 40px; padding: 1px; }
-  .ma-compact .ma-entry > span:last-child { font-size: 12px; }
   html:not(.overview-child) .pa-page { column-gap: 8px; }
   html:not(.overview-child) .pa-account { padding: 8px 10px 0; }
   html:not(.overview-child) .pa-ident-title { gap: 5px; }
@@ -1708,6 +1744,10 @@ html:not(.overview-child) .pa-tools h2 { margin-bottom: 3px; }
   html:not(.overview-child) .pa-page .pa-tool {
     flex-direction: column; gap: 1px; padding: 1px; font-size: 13px;
   }
+}
+
+@media (max-height: 620px) {
+  html:not(.overview-child) #view:has(.pa-page) { padding-bottom: 8px; }
 }
 </style></head>
 <body>
