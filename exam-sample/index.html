@@ -1,6 +1,21 @@
 <!doctype html>
 <html lang="zh-CN" data-device-hub>
-<head><script>const isExamDemo = new URLSearchParams(location.search).get("screen") === "exam";</script><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#f6f8f0"><title>赏电展业台 · 微凹滚轮版</title><style>:root{color-scheme:light;--paper:#f6f7fb;--ink:#1b2135;--muted:#626a7a;--accent:#4b42bb;--line:#e1e3ea;--face:"Inter","PingFang SC","Hiragino Sans GB","Microsoft YaHei",-apple-system,BlinkMacSystemFont,sans-serif;--num:"Inter","Helvetica Neue",Arial,sans-serif}
+<head><script>// Each opening of the printed (unparameterized) link starts a new trial.
+const trialUrl = new URL(location.href);
+const isExamDemo = trialUrl.searchParams.get('screen') === 'exam';
+let trialVisit = trialUrl.searchParams.get('visit');
+if (!/^[a-f0-9]{32}$/.test(trialVisit || '')) {
+  const bytes = crypto.getRandomValues(new Uint8Array(16));
+  trialVisit = Array.from(bytes, value => value.toString(16).padStart(2, '0')).join('');
+  trialUrl.searchParams.set('visit', trialVisit);
+  history.replaceState(history.state, '', trialUrl.href);
+}
+function trialScreen(screen) {
+  const next = new URL(location.href);
+  next.search = new URLSearchParams({screen, visit: trialVisit}).toString();
+  next.hash = '';
+  return next.href;
+}</script><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#f6f8f0"><title>赏电展业台 · 微凹滚轮版</title><style>:root{color-scheme:light;--paper:#f6f7fb;--ink:#1b2135;--muted:#626a7a;--accent:#4b42bb;--line:#e1e3ea;--face:"Inter","PingFang SC","Hiragino Sans GB","Microsoft YaHei",-apple-system,BlinkMacSystemFont,sans-serif;--num:"Inter","Helvetica Neue",Arial,sans-serif}
 *{box-sizing:border-box}
 html,body{height:100%;margin:0}
 body,button,input,select,textarea{font-family:var(--face);color:var(--ink);font-size:14px;-webkit-font-smoothing:antialiased}
@@ -3307,7 +3322,7 @@ html:not(.overview-child) .pa-page #pa-title { margin: 0; }
   'use strict';
 
   window.sdNewFeatures = window.sdNewFeatures || {};
-  window.sdNewFeatures['加薪答题'] = () => location.assign('?screen=exam');
+  window.sdNewFeatures['加薪答题'] = () => location.assign(trialScreen('exam'));
 })();
 
 ;
@@ -4753,9 +4768,9 @@ html:not(.overview-child) .pa-page #pa-title { margin: 0; }
   attachHome();
 })();
 }</script><template id="mobile-quiz">
-<header class="top"><div class="top-inner"><div class="brand"><span class="brand-mark" aria-hidden="true">ϟ</span><span>赏电伙伴</span><span class="divider"></span><span class="context">业务培训</span></div><fieldset id="accounts"><legend>测试账号</legend><button data-account="A" type="button" aria-label="切换到测试账号 A">A</button><button data-account="B" type="button" aria-label="切换到测试账号 B">B</button></fieldset></div></header>
-<main><a class="back" href="?screen=manage">‹ 返回业务与管理</a><div class="title"><div><span class="mode">模拟考试</span><h1>加薪答题</h1></div><p>仅供演示 · 成绩保存在当前浏览器</p></div>
-<div id="error" role="alert" hidden></div><div class="layout"><section id="paper" class="paper" aria-live="polite" aria-atomic="true"><p>正在读取试卷…</p></section><aside id="score" class="score" aria-label="测试账号积分"></aside></div>
+<header class="top"><div class="top-inner"><div class="brand"><span class="brand-mark" aria-hidden="true">ϟ</span><span>赏电伙伴</span><span class="divider"></span><span class="context">业务培训</span></div></div></header>
+<main><a class="back" href="?screen=manage">‹ 返回业务与管理</a><div class="title"><div><span class="mode">模拟考试</span><h1>加薪答题</h1></div><p>扫码体验 · 每次扫码从零开始</p></div>
+<div id="error" role="alert" hidden></div><div class="layout"><section id="paper" class="paper" aria-live="polite" aria-atomic="true"><p>正在读取试卷…</p></section><aside id="score" class="score" aria-label="本次体验积分"></aside></div>
 <noscript>请允许此页面运行 JavaScript 以开始答题。</noscript></main></template>
 <script>if (isExamDemo) {
 
@@ -4765,6 +4780,7 @@ html:not(.overview-child) .pa-page #pa-title { margin: 0; }
   document.head.append(examStyle);
   document.title = '加薪答题 · 教材试考';
   document.body.replaceChildren(document.querySelector('#mobile-quiz').content.cloneNode(true));
+  document.querySelector('a.back').href = trialScreen('manage');
   const bank = [
  {
   "id": "ppt-01",
@@ -5031,10 +5047,9 @@ html:not(.overview-child) .pa-page #pa-title { margin: 0; }
 const paper = document.querySelector('#paper');
 const score = document.querySelector('#score');
 const errorBox = document.querySelector('#error');
-const accountButtons = [...document.querySelectorAll('[data-account]')];
 const letters = ['A','B','C','D'];
 const readFeedback = new Set();
-let state = {account:null};
+let state;
 let selection = null;
 let busy = false;
 function esc(value) {
@@ -5042,21 +5057,19 @@ function esc(value) {
 }
 function setBusy(value) {
   busy=value;
-  for (const b of accountButtons) b.disabled=value;
   for (const b of paper.querySelectorAll('button')) b.disabled=value || (b.dataset.action==='answer' && selection===null);
 }
 function clearError(){ errorBox.hidden=true; errorBox.replaceChildren(); }
 function showError(message){errorBox.replaceChildren(document.createTextNode(message));const retry=document.createElement('button');retry.type='button';retry.textContent='重新读取';retry.onclick=()=>request('state');errorBox.append(retry);errorBox.hidden=false;}
-const storagePrefix = 'sd.material-trial.approved20.v1.';
-const accountKey = storagePrefix + 'selected';
+const profileKey = 'sd.material-trial.visit.' + trialVisit;
 const rules = {pointsPerCorrect:5, threshold:100, raiseAmount:100};
 const examSize = 20;
 const byId = new Map(bank.map(q => [q.id, q]));
 function freshProfile() {
   return {mastered:[], attempt:null};
 }
-function loadProfile(account) {
-  const saved = localStorage.getItem(storagePrefix + account);
+function loadProfile() {
+  const saved = sessionStorage.getItem(profileKey);
   return saved === null ? freshProfile() : JSON.parse(saved);
 }
 function shuffle(items) {
@@ -5067,9 +5080,9 @@ function shuffle(items) {
   }
   return result;
 }
-function currentState(account, profile) {
+function currentState(profile) {
   const totalPoints = profile.mastered.length * rules.pointsPerCorrect;
-  const s = {account, rules, examSize, mastered:profile.mastered.length,
+  const s = {rules, examSize, mastered:profile.mastered.length,
     remaining:bank.length - profile.mastered.length, balance:totalPoints % rules.threshold,
     salaryIncrease:Math.floor(totalPoints / rules.threshold) * rules.raiseAmount, attempt:null};
   const a = profile.attempt;
@@ -5081,95 +5094,73 @@ function currentState(account, profile) {
   }
   return s;
 }
-async function request(path, body = {}) {
+function request(path, body = {}) {
   if (busy) return;
   clearError();
   setBusy(true);
   try {
-    const account = path === 'login' ? body.account : (state.account || sessionStorage.getItem(accountKey));
-    if (!['A','B'].includes(account)) {
-      state = {account:null};
-    } else {
-      const apply = () => {
-        const p = loadProfile(account);
-        if (path === 'start' && (!p.attempt || p.attempt.answers.length === examSize)) {
-          const eligible = bank.filter(q=>!p.mastered.includes(q.id));
-          if (eligible.length < examSize) throw new Error('可抽题数不足 20 道。');
-          const ids = shuffle(eligible).slice(0,examSize).map(q=>q.id);
-          p.attempt = {id:Date.now().toString(36) + '-' + Math.random().toString(36).slice(2), ids, answers:[], feedback:null};
-          localStorage.setItem(storagePrefix + account, JSON.stringify(p));
-        }
-        if (path === 'answer') {
-          const a = p.attempt;
-          if (a && a.id === body.attemptId && a.ids[a.answers.length] === body.questionId && [0,1,2,3].includes(body.choice)) {
-            const q = byId.get(body.questionId);
-            const correct = q.correct === body.choice;
-            if (correct) p.mastered.push(q.id);
-            const points = correct ? rules.pointsPerCorrect : 0;
-            const salaryIncrease = correct && (p.mastered.length * points) % rules.threshold === 0 ? rules.raiseAmount : 0;
-            a.answers.push({questionId:q.id, correct});
-            a.feedback = {...q, questionId:q.id, choice:body.choice, correct, correctChoice:q.correct, points, salaryIncrease};
-            localStorage.setItem(storagePrefix + account, JSON.stringify(p));
-          }
-        }
-        state = currentState(account, p);
-      };
-      if (navigator.locks && ['start','answer'].includes(path)) {
-        await navigator.locks.request(storagePrefix + account, apply);
-      } else {
-        apply();
-      }
-      sessionStorage.setItem(accountKey, account);
+    const profile = loadProfile();
+    if (path === 'start' && !profile.attempt) {
+      const ids = shuffle(bank).slice(0, examSize).map(q => q.id);
+      profile.attempt = {id:trialVisit, ids, answers:[], feedback:null};
+      sessionStorage.setItem(profileKey, JSON.stringify(profile));
     }
+    if (path === 'answer') {
+      const attempt = profile.attempt;
+      if (attempt && attempt.id === body.attemptId && attempt.ids[attempt.answers.length] === body.questionId &&
+          Number.isInteger(body.choice) && body.choice >= 0 && body.choice < 4) {
+        const question = byId.get(body.questionId);
+        const correct = question.correct === body.choice;
+        if (correct) profile.mastered.push(question.id);
+        const points = correct ? rules.pointsPerCorrect : 0;
+        const salaryIncrease = correct && (profile.mastered.length * points) % rules.threshold === 0 ? rules.raiseAmount : 0;
+        attempt.answers.push({questionId:question.id, correct});
+        attempt.feedback = {...question, questionId:question.id, choice:body.choice, correct, correctChoice:question.correct, points, salaryIncrease};
+        sessionStorage.setItem(profileKey, JSON.stringify(profile));
+      }
+    }
+    state = currentState(profile);
     selection = null;
     render();
   } catch (err) {
     showError(err.name === 'SecurityError' || err.name === 'QuotaExceededError'
-      ? '浏览器暂时无法保存答题进度。请允许本站使用本机存储后重试。' : err.message);
+      ? '浏览器暂时无法保存本场进度。请允许本站使用本机存储后重试。' : err.message);
   } finally { setBusy(false); }
 }
-window.addEventListener('storage', e => {
-  if (state.account && (e.key === null || e.key === storagePrefix + state.account)) request('state');
-});
 
-function feedbackKey(a){return `${state.account}/${a.id}/${a.feedback?.questionId}`;}
-function hasRead(a){const key=feedbackKey(a);if(readFeedback.has(key)) return true;try{return sessionStorage.getItem(storagePrefix + 'reviewed.' + state.account)===key;}catch{return false;}}
-function markRead(a){const key=feedbackKey(a);readFeedback.add(key);try{sessionStorage.setItem(storagePrefix + 'reviewed.' + state.account,key);}catch{} }
+function feedbackKey(a){return a.feedback?.questionId;}
+function hasRead(a){const key=feedbackKey(a);return readFeedback.has(key) || sessionStorage.getItem(profileKey + '.reviewed')===key;}
+function markRead(a){const key=feedbackKey(a);sessionStorage.setItem(profileKey + '.reviewed',key);readFeedback.add(key);}
 function bar(num,total){return `<div class="track" aria-hidden="true"><span style="width:${Math.min(100,Math.max(0,100*num/total))}%"></span></div>`;}
 function button(text,action,disabled=false){return `<button class="primary" type="button" data-action="${action}"${disabled?' disabled':''}>${esc(text)}</button>`;}
 function renderScore(){
-  if(!state.account){score.hidden=true;return;}
   score.hidden=false;const {threshold,raiseAmount}=state.rules;
-  score.innerHTML=`<h2>测试账号 ${esc(state.account)}</h2><span class="muted">当前累计积分</span><div><strong class="big">${esc(state.balance)}</strong><span class="unit">分</span></div>${bar(state.balance,threshold)}<div class="muted">距下次模拟加薪还差 ${esc(Math.max(0,threshold-state.balance))} 分</div><div class="total"><span>模拟月薪累计增加</span><strong>¥ ${esc(state.salaryIncrease)}</strong></div><div class="total"><span>已答对并移出题库</span><b>${esc(state.mastered)} 题</b></div><p class="muted">每满 ${esc(threshold)} 分，模拟月薪增加 ${esc(raiseAmount)} 元，积分清零。</p>`;
+  score.innerHTML=`<h2>本次体验积分</h2><span class="muted">当前累计积分</span><div><strong class="big">${esc(state.balance)}</strong><span class="unit">分</span></div>${bar(state.balance,threshold)}<div class="muted">距下次模拟加薪还差 ${esc(Math.max(0,threshold-state.balance))} 分</div><div class="total"><span>模拟月薪累计增加</span><strong>¥ ${esc(state.salaryIncrease)}</strong></div><div class="total"><span>本次已答对</span><b>${esc(state.mastered)} 题</b></div><p class="muted">每满 ${esc(threshold)} 分，模拟月薪增加 ${esc(raiseAmount)} 元，积分清零。</p>`;
 }
 function render(){
-  for(const b of accountButtons)b.setAttribute('aria-pressed',String(b.dataset.account===state.account));
   renderScore();
-  if(!state.account){paper.innerHTML=`<span class="label">测试账号</span><h2>用一个测试账号开始</h2><p class="intro">点击下方按钮即可试考。成绩保存在当前手机浏览器，答完可以截图反馈。</p>${button('进入账号 A','login')}`;return;}
   const a=state.attempt,n=state.examSize,r=state.rules;
-  if(!a){paper.innerHTML=`<span class="label">随机单选</span><h2>赏电教材试考</h2><p class="intro">本次开放 20 道教材体验题，题目顺序随机。答完可核对 PPT 页码或视频时间。</p><ul class="list"><li>答对一题积 ${esc(r.pointsPerCorrect)} 分，答错立即看正确答案和解析。</li><li>已答对的题以后不再抽到。中途离开会保留进度。</li></ul>${startButton()}`;return;}
+  if(!a){paper.innerHTML=`<span class="label">随机单选</span><h2>赏电教材试考</h2><p class="intro">本次开放 20 道教材体验题，题目顺序随机。答完可核对 PPT 页码或视频时间。</p><ul class="list"><li>答对一题积 ${esc(r.pointsPerCorrect)} 分，答错立即看正确答案和解析。</li><li>本场刷新可以接着答。重新扫原二维码，会从 0 分开始新的 20 题。</li></ul>${button('开始试考 · 20 题','start')}`;return;}
   if(a.feedback && !hasRead(a)){
     const f=a.feedback;const printChoice=i=>`${letters[i]??''}　${esc(f.options?.[i]??'')}`;
     paper.innerHTML=`<div class="metarow"><b>答题反馈</b><span>${a.answered} / ${a.total}</span></div>${bar(a.answered,a.total)}<h2>${esc(f.prompt)}</h2><div class="feedback ${f.correct?'':'wrong'}"><h3>${f.correct?'答对了，+'+esc(f.points)+' 分':'回答错误，本题 0 分'}</h3>${!f.correct?`<p>你的选择　${printChoice(f.choice)}</p>`:''}<p><strong>正确答案　${printChoice(f.correctChoice)}</strong></p><p>${esc(f.explanation)}</p></div><p class="caption">教材出处　${esc(f.source)}</p>${f.salaryIncrease>0?`<p class="raise">本次达标，模拟月薪增加 ${esc(f.salaryIncrease)} 元，积分已清零。</p>`:''}${button(a.status==='completed'?'看本场成绩':'下一题','next')}`;return;
   }
   if(a.status==='completed'){
-    paper.innerHTML=`<span class="label">本场成绩</span><h2>已完成 ${esc(a.total)} 道题</h2><div class="result"><div>答对<b>${esc(a.correct)} 题</b></div><div>答错<b>${esc(a.answered-a.correct)} 题</b></div><div>本场获得<b>${esc(a.correct*r.pointsPerCorrect)} 分</b></div></div><p class="sub">本账号还可抽 ${esc(state.remaining)} 题。</p>${startButton()}`;return;
+    paper.innerHTML=`<span class="label">本场成绩</span><h2>已完成 ${esc(a.total)} 道题</h2><div class="result"><div>答对<b>${esc(a.correct)} 题</b></div><div>答错<b>${esc(a.answered-a.correct)} 题</b></div><div>本场获得<b>${esc(a.correct*r.pointsPerCorrect)} 分</b></div></div><p class="sub">可以截图保存成绩。下一位重新扫码，就能从第 1 题开始。</p>${button('下一位从零开始','new-visitor')}`;return;
   }
   const q=a.question;
   paper.innerHTML=`<div class="metarow"><b>第 ${esc(a.answered+1)} / ${esc(a.total)} 题</b><span>单选 · ${esc(r.pointsPerCorrect)} 分</span></div>${bar(a.answered,a.total)}<h2 id="prompt">${esc(q.prompt)}</h2><div class="choices" role="group" aria-labelledby="prompt">${q.options.map((v,i)=>`<button class="choice" type="button" data-choice="${i}" aria-pressed="false"><span class="key">${letters[i]}</span><span>${esc(v)}</span></button>`).join('')}</div>${button('提交答案','answer',true)}`;
 }
-function startButton(){if(state.remaining<state.examSize)return `<p class="feedback">还可抽 ${esc(state.remaining)} 题，新一场需要 ${esc(state.examSize)} 题。已获得的积分与模拟加薪保留。</p>`;return button(`开始新一场 · ${state.examSize} 题`,'start');}
 paper.addEventListener('click',event=>{
   const b=event.target.closest('button');if(!b||busy||b.disabled)return;
   if(b.hasAttribute('data-choice')){selection=Number(b.dataset.choice);for(const opt of paper.querySelectorAll('[data-choice]'))opt.setAttribute('aria-pressed',String(opt===b));paper.querySelector('[data-action="answer"]').disabled=false;return;}
   switch(b.dataset.action){
-    case 'login':request('login',{account:'A'});break;
+    case 'new-visitor':location.assign(location.pathname);break;
     case 'start':request('start',{});break;
     case 'answer':if(selection!==null)request('answer',{attemptId:state.attempt.id,questionId:state.attempt.question.id,choice:selection});break;
     case 'next':markRead(state.attempt);render();paper.querySelector('h2')?.scrollIntoView({block:'nearest'});break;
   }
 });
-for(const b of accountButtons)b.addEventListener('click',()=>request('login',{account:b.dataset.account}));
 request('state');
 
 }</script>
