@@ -5,15 +5,25 @@ const trialUrl = new URL(location.href);
 const isExamDemo = trialUrl.searchParams.get('screen') === 'exam';
 let trialVisit = trialUrl.searchParams.get('visit');
 if (!/^[a-f0-9]{32}$/.test(trialVisit || '')) {
-  const bytes = crypto.getRandomValues(new Uint8Array(16));
-  trialVisit = Array.from(bytes, value => value.toString(16).padStart(2, '0')).join('');
+  const bytes = new Uint8Array(16);
+  try {
+    window.crypto.getRandomValues(bytes);
+  } catch {
+    // This ID separates anonymous local trials. It grants no access.
+    for (let i = 0; i < bytes.length; i++) bytes[i] = Math.floor(Math.random() * 256);
+  }
+  trialVisit = Array.from(bytes, value => ('0' + value.toString(16)).slice(-2)).join('');
   trialUrl.searchParams.set('visit', trialVisit);
-  history.replaceState(history.state, '', trialUrl.href);
+  try {
+    history.replaceState(history.state, '', trialUrl.href);
+  } catch {
+    // Some web views restrict history updates. Navigation still carries the visit.
+  }
 }
 function trialScreen(screen) {
-  const next = new URL(location.href);
-  next.search = new URLSearchParams({screen, visit: trialVisit}).toString();
-  next.hash = '';
+  const next = new URL(screen === 'exam' ? 'quiz.html' : 'index.html', location.href);
+  next.searchParams.set('screen', screen);
+  next.searchParams.set('visit', trialVisit);
   return next.href;
 }</script><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#f6f8f0"><title>赏电展业台 · 微凹滚轮版</title><style>:root{color-scheme:light;--paper:#f6f7fb;--ink:#1b2135;--muted:#626a7a;--accent:#4b42bb;--line:#e1e3ea;--face:"Inter","PingFang SC","Hiragino Sans GB","Microsoft YaHei",-apple-system,BlinkMacSystemFont,sans-serif;--num:"Inter","Helvetica Neue",Arial,sans-serif}
 *{box-sizing:border-box}
@@ -4770,7 +4780,7 @@ html:not(.overview-child) .pa-page #pa-title { margin: 0; }
 }</script><template id="mobile-quiz">
 <header class="top"><div class="top-inner"><div class="brand"><span class="brand-mark" aria-hidden="true">ϟ</span><span>赏电伙伴</span><span class="divider"></span><span class="context">业务培训</span></div></div></header>
 <main><a class="back" href="?screen=manage">‹ 返回业务与管理</a><div class="title"><div><span class="mode">模拟考试</span><h1>加薪答题</h1></div><p>扫码体验 · 每次扫码从零开始</p></div>
-<div id="error" role="alert" hidden></div><div class="layout"><section id="paper" class="paper" aria-live="polite" aria-atomic="true"><p>正在读取试卷…</p></section><aside id="score" class="score" aria-label="本次体验积分"></aside></div>
+<div id="error" role="alert" hidden></div><p id="volatile-progress" role="status" hidden>手机暂时无法保存进度，仍可继续答题。请留在当前页，答完再截图。</p><div class="layout"><section id="paper" class="paper" aria-live="polite" aria-atomic="true"><p>正在读取试卷…</p><p>如果一直停在这里，请<a href="" onclick="location.reload();return false">刷新当前页</a>重试。</p></section><aside id="score" class="score" aria-label="模拟加薪进度" hidden></aside></div>
 <noscript>请允许此页面运行 JavaScript 以开始答题。</noscript></main></template>
 <script>if (isExamDemo) {
 
@@ -4780,7 +4790,11 @@ html:not(.overview-child) .pa-page #pa-title { margin: 0; }
   document.head.append(examStyle);
   document.title = '加薪答题 · 教材试考';
   document.body.replaceChildren(document.querySelector('#mobile-quiz').content.cloneNode(true));
-  document.querySelector('a.back').href = trialScreen('manage');
+  try {
+    document.querySelector('a.back').href = trialScreen('manage');
+  } catch {
+    // The template already links to the menu. Navigation must not block the exam.
+  }
   const bank = [
  {
   "id": "ppt-01",
@@ -5048,7 +5062,7 @@ const paper = document.querySelector('#paper');
 const score = document.querySelector('#score');
 const errorBox = document.querySelector('#error');
 const letters = ['A','B','C','D'];
-const readFeedback = new Set();
+let currentProfile;
 let state;
 let selection = null;
 let busy = false;
@@ -5069,8 +5083,54 @@ function freshProfile() {
   return {mastered:[], attempt:null};
 }
 function loadProfile() {
-  const saved = sessionStorage.getItem(profileKey);
-  return saved === null ? freshProfile() : JSON.parse(saved);
+  if (currentProfile) return currentProfile;
+  let checkpoint;
+  try {
+    checkpoint = history.state && history.state.examCheckpoint;
+  } catch {
+    // A restricted history entry can still use tab storage or in-page memory.
+  }
+  const fallback = checkpoint && checkpoint.visit === trialVisit ? checkpoint.profile : null;
+  let saved;
+  try {
+    saved = sessionStorage.getItem(profileKey);
+  } catch {
+    // Storage access can be restricted by the mobile browser.
+  }
+  let stored;
+  try {
+    stored = saved ? JSON.parse(saved) : null;
+  } catch (err) {
+    if (!fallback) throw new Error('这台手机的本场记录无法读取。请先刷新当前页，或重新扫码开一场。');
+  }
+  currentProfile = fallback && (!stored || (fallback.revision || 0) >= (stored.revision || 0))
+    ? fallback : stored || freshProfile();
+  if (currentProfile.attempt && !('reviewedQuestionId' in currentProfile)) {
+    try {
+      currentProfile.reviewedQuestionId = sessionStorage.getItem(profileKey + '.reviewed');
+    } catch {
+      // Showing the last explanation again preserves all submitted answers.
+    }
+  }
+  return currentProfile;
+}
+function saveProfile(profile) {
+  currentProfile = profile;
+  profile.revision = (profile.revision || 0) + 1;
+  let persisted = false;
+  try {
+    sessionStorage.setItem(profileKey, JSON.stringify(profile));
+    persisted = true;
+  } catch {
+    // Also keep this tab's progress in its own history entry.
+  }
+  try {
+    history.replaceState({...history.state, examCheckpoint:{visit:trialVisit, profile}}, '');
+    persisted = true;
+  } catch {
+    // An embedded browser can refuse both writes. In-page answers still work.
+  }
+  document.querySelector('#volatile-progress').hidden = persisted;
 }
 function shuffle(items) {
   const result = [...items];
@@ -5103,7 +5163,7 @@ function request(path, body = {}) {
     if (path === 'start' && !profile.attempt) {
       const ids = shuffle(bank).slice(0, examSize).map(q => q.id);
       profile.attempt = {id:trialVisit, ids, answers:[], feedback:null};
-      sessionStorage.setItem(profileKey, JSON.stringify(profile));
+      saveProfile(profile);
     }
     if (path === 'answer') {
       const attempt = profile.attempt;
@@ -5116,7 +5176,7 @@ function request(path, body = {}) {
         const salaryIncrease = correct && (profile.mastered.length * points) % rules.threshold === 0 ? rules.raiseAmount : 0;
         attempt.answers.push({questionId:question.id, correct});
         attempt.feedback = {...question, questionId:question.id, choice:body.choice, correct, correctChoice:question.correct, points, salaryIncrease};
-        sessionStorage.setItem(profileKey, JSON.stringify(profile));
+        saveProfile(profile);
       }
     }
     state = currentState(profile);
@@ -5128,14 +5188,17 @@ function request(path, body = {}) {
   } finally { setBusy(false); }
 }
 
-function feedbackKey(a){return a.feedback?.questionId;}
-function hasRead(a){const key=feedbackKey(a);return readFeedback.has(key) || sessionStorage.getItem(profileKey + '.reviewed')===key;}
-function markRead(a){const key=feedbackKey(a);sessionStorage.setItem(profileKey + '.reviewed',key);readFeedback.add(key);}
+function hasRead(a){return currentProfile.reviewedQuestionId === a.feedback.questionId;}
+function markRead(a){
+  currentProfile.reviewedQuestionId = a.feedback.questionId;
+  saveProfile(currentProfile);
+}
 function bar(num,total){return `<div class="track" aria-hidden="true"><span style="width:${Math.min(100,Math.max(0,100*num/total))}%"></span></div>`;}
 function button(text,action,disabled=false){return `<button class="primary" type="button" data-action="${action}"${disabled?' disabled':''}>${esc(text)}</button>`;}
 function renderScore(){
   score.hidden=false;const {threshold,raiseAmount}=state.rules;
-  score.innerHTML=`<h2>本次体验积分</h2><span class="muted">当前累计积分</span><div><strong class="big">${esc(state.balance)}</strong><span class="unit">分</span></div>${bar(state.balance,threshold)}<div class="muted">距下次模拟加薪还差 ${esc(Math.max(0,threshold-state.balance))} 分</div><div class="total"><span>模拟月薪累计增加</span><strong>¥ ${esc(state.salaryIncrease)}</strong></div><div class="total"><span>本次已答对</span><b>${esc(state.mastered)} 题</b></div><p class="muted">每满 ${esc(threshold)} 分，模拟月薪增加 ${esc(raiseAmount)} 元，积分清零。</p>`;
+  const answered = state.attempt ? state.attempt.answered : 0;
+  score.innerHTML=`<h2>模拟加薪进度</h2><span class="muted">距下次加薪，已累计</span><div><strong class="big">${esc(state.balance)}</strong><span class="unit">分</span></div>${bar(state.balance,threshold)}<div class="muted">再积 ${esc(Math.max(0,threshold-state.balance))} 分可模拟加薪</div><div class="total"><span>本场已答</span><b>${esc(answered)} / ${esc(state.examSize)} 题</b></div><div class="total"><span>其中答对</span><b>${esc(state.mastered)} 题</b></div><div class="total"><span>模拟月薪累计增加</span><strong>¥ ${esc(state.salaryIncrease)}</strong></div><p class="muted">${state.salaryIncrease && state.balance === 0 ? '本场已达标。加薪积分从 0 重新累计，本场成绩保留。' : '每满 '+esc(threshold)+' 分，模拟月薪增加 '+esc(raiseAmount)+' 元。'}</p>`;
 }
 function render(){
   renderScore();
