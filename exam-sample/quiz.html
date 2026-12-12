@@ -17,6 +17,14 @@
 }
 .back:focus-visible, .back:hover { text-decoration: underline; }
 main > .back + .title { margin-top: 12px; }
+
+.exam-review{margin:18px 0;border-block:1px solid var(--line);padding:12px 0}
+.exam-review summary{cursor:pointer;color:var(--deep);font-weight:650;padding:6px 0}
+.exam-review label{display:inline-flex;align-items:center;gap:5px;padding:8px 0}
+.exam-review ol{list-style:none;padding:0;margin:0}
+.exam-review li{border-top:1px solid var(--line);padding:12px 0}
+.exam-review h3{font-size:15px;margin:0 0 6px}.exam-review li.wrong h3{color:var(--bad)}
+.exam-review li p{font-size:14px;overflow-wrap:anywhere}
 </style>
 </head>
 <body>
@@ -63,140 +71,140 @@ function trialScreen(screen) {
   "id": "ppt-01",
   "prompt": "新人只负责本街区的门店合作。第一次见老板，怎样介绍自己的权限最准确？",
   "options": [
-   "我是总部派来定政策的，可以代表总部决定各店条件。",
-   "我是赏电负责这片街区门店合作的，今天来和您对接合作。",
-   "我负责本区各品牌设备登记，今天来核对贵店的设备。",
-   "我是本区所有连锁门店的签约人，分店合作都能由我拍板。"
+   "我是赏电负责本市总部签约的，过来跟您谈合作",
+   "我是赏电对接这片街区门店合作的，来跟您认识一下",
+   "我是替附近商场做片区招商的，今天来了解贵店",
+   "我是赏电替门店审批合作报价的，来确认您这边的条件"
   ],
   "correct": 1,
-  "explanation": "负责人称呼要由实际职责支撑。可以说明自己负责的街区和能对接的合作事项，不能把片区对接说成总部决策或行业管理权限。",
+  "explanation": "这名员工负责的是本街区的门店合作。说明片区和对接事项就能让老板了解来意；总部签约、商场招商和报价审批都超出题设职责。",
   "source": "《销售实战培训教材》第7页"
  },
  {
   "id": "ppt-02",
   "prompt": "进店先遇到店员，对方说“已经有设备了”。业务员想约到能评估合作的人，下一句怎样说？",
   "options": [
-   "既然您了解设备，您先代表门店决定是否换机，我下次再找老板。",
-   "能把设备供应商电话给我吗？我先找他们谈，再由他们通知老板。",
-   "那我留张产品图，等现有设备需要维修时请您联系我。",
-   "看到了。我负责附近门店合作，想跟负责人聊聊现有服务和推广，哪位方便对接？"
+   "明白。店里一般什么时候换设备？我到时带新机来",
+   "明白。平时是哪家供货？我去跟他们的业务员商量",
+   "明白。您先收下服务卡，设备有问题时再联系我们",
+   "明白。我想谈推广和设备服务，请问哪位负责人方便对接"
   ],
   "correct": 3,
-  "explanation": "店员指出已有设备，还没有表达决策人的意见。先说明与现状相关的合作来意，再请店员引荐负责人，才推进到了本次拜访的目标。",
+  "explanation": "店里已有设备仍可能有推广或服务需求。此行是约见能评估合作的人，所以要讲清来意，请店员引荐负责人。",
   "source": "《销售实战培训教材》第11页"
  },
  {
   "id": "ppt-05",
-  "prompt": "老板问“顾客在哪儿能看到我店的团购，点进去是什么样？”哪种展示最能当场回答？",
+  "prompt": "老板指着赏电推广方案问：“顾客从你们的入口，怎么进到我店的团购页？”你会当场演示哪条路径？",
   "options": [
-   "展示同类门店的结算记录，让老板从订单金额判断入口如何使用。",
-   "列出附近能借还设备的地点，让老板自行推断顾客的跳转步骤。",
-   "打开本次可用的页面，从顾客看到门店的入口实际操作到团购页面。",
-   "展示公司以往的活动海报，让老板了解其他活动曾经采用的版式。"
+   "从商户后台调出团购配置，查看本店填写的链接",
+   "从资源地图点开附近点位，展示到店路线",
+   "从赏电顾客端入口点进这家店的团购页",
+   "从团购平台搜索门店名称，打开同一件团购商品"
   ],
   "correct": 2,
-  "explanation": "老板问的是顾客操作路径。现场走一遍入口和跳转，才能验证他看到的具体体验；结算、点位和海报分别回答其他问题。",
+  "explanation": "教材要求实际走一遍顾客从赏电看到门店、进入团购的路径。商户端配置、地图导航和团购平台搜索都绕开了老板要看的那个入口。",
   "source": "《销售实战培训教材》第14页"
  },
  {
   "id": "ppt-14",
   "prompt": "业务员演示了推广入口，准备开始谈独家，老板却说“刚才那一步我没看懂”。应怎样衔接？",
   "options": [
-   "把后面所有合同条款先说完，等会谈结束再统一收集操作问题。",
-   "停在没看懂的步骤，再演示一次，用简短提问确认理解后才进入条件讨论。",
-   "把操作手册留给老板自学，当场按演示已获认可继续谈独家。",
-   "跳过当前演示，改算设备分成，用另一个卖点代替对入口的解释。"
+   "先给老板看合同里的推广条款，再把入口操作留到签约后",
+   "回到卡住的步骤再演示，请老板确认看懂后再谈独家",
+   "把完整演示转给老板，接着讨论独家期限",
+   "换一个成功案例说明推广效果，讲完案例接着讨论独家"
   ],
   "correct": 1,
-  "explanation": "每一段都要确认客户是否理解。老板明确提出疑问时，应先处理这一处，再推进下一项。",
+  "explanation": "老板明确说有一步没听懂，要先回到这一步并确认他理解了。看合同、换案例或转发视频，都没有当场确认这一步是否弄清。",
   "source": "《销售实战培训教材》第27页"
  },
  {
   "id": "ppt-15",
   "prompt": "老板问某个特殊点位能否使用，业务员手边的资料确认不了。怎样回应才有可执行的下一步？",
   "options": [
-   "复述具体点位和所问事项，约定答复时间，查证后回复。",
-   "按附近另一家店的情况作答，把两地差异留到安装时处理。",
-   "把问题记进自己的笔记，等老板下次追问再说明是否核实。",
-   "只发一份通用产品介绍，请老板从中自行判断这个点位。"
+   "复述点位和所问事项，约好答复时间，查清再回电",
+   "按邻店的开通记录，当场告诉老板此点能用",
+   "先发通用服务范围，请老板比照这份资料判断",
+   "把点位登记在跟进表，下次来谈合作时再核实"
   ],
   "correct": 0,
-  "explanation": "答复要对应具体问题。复述能避免查错对象，约定回复时间让客户知道何时能拿到核实结果。",
+  "explanation": "先复述具体问题可以避免查错点位，约定答复时间可以让老板知道何时能拿到核实结果。别家店的情况不能直接代替本店。",
   "source": "《销售实战培训教材》第52页"
  },
  {
   "id": "ppt-17",
   "prompt": "明天要拜访一家正在卖团购套餐的餐厅。哪组准备能让业务员带着具体观察和可兑现的资源进店？",
   "options": [
-   "看门店公开评分，带去一份全国宣传图，把本区资源留待成交后补查。",
-   "记录附近几家店的设备数量，用它们代替目标餐厅的团购信息和演示。",
-   "收集本店旧套餐截图，照搬上一家门店的推广入口和合作条件。",
-   "查看门店公开团购内容，核对当前可用点位，备好可操作的演示与相关案例。"
+   "查本店团购，带全国铺设总数和上一季度的活动海报",
+   "查同类餐厅套餐，带本区地图和旧活动记录",
+   "查本店最新团购，沿用上一家门店的推广条件做报价",
+   "查本店在售团购，备好可用点位、操作演示和案例"
   ],
   "correct": 3,
-  "explanation": "访前要同时查门店和备证据。了解正在卖什么有助于提出具体价值，核对可用资源则避免拿过期或异地方案来谈。",
+  "explanation": "访前先查目标门店当前团购，再核实本区可提供哪些资源，备好演示和案例。只了解同类店，或沿用上家报价，都缺了对本店的核对。",
   "source": "《销售实战培训教材》第30页"
  },
  {
   "id": "vid-01",
   "prompt": "老板刚说店里已有充电宝，又抱怨「出问题还得我收拾」。销售怎样接话，能争取到继续了解的机会？",
   "options": [
-   "先请老板说出旧机的分成比例，以便比较两家的条件",
-   "先向老板演示借还流程，等演示结束再问他有什么顾虑",
-   "先回应他担心后续麻烦，再问能否了解两句，并给他结束谈话的选择",
-   "先请老板约个撤机日期，按日期倒推何时介绍服务"
+   "要不先比一比分成，再谈您之前遇到的麻烦",
+   "我先演示我们机器的借还方法，您看能不能省些事，好吗",
+   "听起来您担心以后还得自己收拾。方便让我问两句吗",
+   "那咱先约定售后的响应时限，再商量设备换成哪款，您看呢"
   ],
   "correct": 2,
-  "explanation": "老板抱怨的是后续麻烦。销售先说出自己听到的担心，再征求继续交谈的同意。",
+  "explanation": "老板先说了后续麻烦。视频里销售先回应这个担心，问能否了解两句，让老板决定要不要继续谈。",
   "source": "《五步提问法》00:00–00:20"
  },
  {
   "id": "vid-04",
-  "prompt": "销售问「最让您不满的是分成少？」老板纠正说，钱可以再谈，出事却没人接。销售下一句怎样回应？",
+  "prompt": "老板纠正销售：“钱可以再谈，出事却没人接。”销售要确认自己这次听准了，下一句怎样问？",
   "options": [
-   "那我先不讲分成，给您看我们的费率表。",
-   "是我理解偏了。您最想解决的是异常有人受理，别让收银员夹在中间，对吗？",
-   "既然钱可以再谈，我们先商量一个最低分成。",
-   "我明白您想换设备了，我们去看摆放位置吧。"
+   "您其实希望提高分成，只是先让人来解释争议，对吗",
+   "我刚才听偏了，您要的是异常有人接手，不耽误收银，对吗",
+   "您主要担心收费规则难懂，想让顾客借用前看得更清楚，对吗",
+   "您是希望店员学会核算扣费，把每笔争议都在柜台当场处理，对吗"
   ],
   "correct": 1,
-  "explanation": "销售承认理解偏了，把老板的重点复述出来并请他确认。老板随后说要先解决这件事。",
+  "explanation": "老板纠正的是门店遇到异常却无人受理。销售先承认自己听偏，再复述异常接手与收银受影响这两点，让老板确认。",
   "source": "《五步提问法》01:16–01:37"
  },
  {
   "id": "vid-07",
-  "prompt": "首选点能接电，也不占收银台，但老板提醒服务员端菜会经过。销售下一步怎么做？",
+  "prompt": "首选点能接电、不占收银台，但柜机会挡住服务员端菜。现场怎样重新选点？",
   "options": [
-   "调整设备朝向，保留原点",
-   "和老板改看靠墙的位置，再核对通道和电源",
-   "约安装员到场后独自选点",
-   "先试摆到下一次饭点，再决定是否换位置"
+   "留在原点，调整柜面朝向后再核对插座位置",
+   "和老板看靠墙的位置，再核对通道和电源",
+   "沿着原来端菜路线先试摆，等饭点后决定位置",
+   "先按插座远近选点，到安装时再同服务员协调路线"
   ],
   "correct": 1,
-  "explanation": "老板指出端菜路线会受阻，销售暂停确定原点，和老板一起核对墙边位置的通道与电源。",
+  "explanation": "原点位会挡端菜路线。视频中双方当场改看靠墙位置，并重新核对通道和电源，没有只凭插座或柜面方向定点。",
   "source": "《五步提问法》03:58–04:16"
  },
  {
   "id": "vid-08",
   "prompt": "老板问顾客在哪里看收费。按照现场演示，销售应带老板核对哪一组信息？",
   "options": [
-   "看宣传单上的每小时价格，归还后看设备是否亮灯",
-   "查看商户月度结算单上的平均客单价，归还后查看分成",
-   "借用后查看订单总额，归还时让收银员记下归还时间",
-   "扫码后在借用前看计费单位、起算规则和封顶，归还后确认归还状态"
+   "借前查页面计费单位和封顶，归还后以机柜亮灯为准",
+   "借前问收银员店内参考价，归还后查顾客订单状态",
+   "借前查海报上的小时单价，归还后用订单金额反推封顶",
+   "借前查扫码页的计费单位、起算和封顶，归还后核实订单状态"
   ],
   "correct": 3,
-  "explanation": "视频把核对分成两个时点。借用前看完整计费规则，归还后确认系统显示的归还状态。",
+  "explanation": "顾客借用前从扫码页核对计费单位、起算和封顶，归还后看系统状态。亮灯、海报单价或店员参考价都不能代替对应的页面信息。",
   "source": "《五步提问法》04:17–04:31"
  },
  {
   "id": "op-01",
-  "prompt": "业务员要给一家已入网的门店新建推广，怎样确定这次要推广哪家店？",
+  "prompt": "在「商户投流」点了新建，哪一步确定的是被推广的商户？",
   "options": [
-   "在附近门店按距离自动选第一家",
-   "进入精准推流的商户投流，点新建，扫柜机码识别或选择目标商户",
-   "先上传素材，让平台按图片认店",
-   "只填写商圈名称，由用户扫码时选店"
+   "在圈选地图上勾选要覆盖的设备点位",
+   "扫描目标店柜机码，或从商户清单选店",
+   "在广告位列表中勾选这家店的借宝页面",
+   "在素材设置里给推广图片填写门店名称"
   ],
   "correct": 1,
   "explanation": "新建页先确定被推广商户，影片演示了扫码识别和手动选择两种入口。",
@@ -204,12 +212,12 @@ function trialScreen(screen) {
  },
  {
   "id": "op-03",
-  "prompt": "推广要覆盖借宝前后及查找门店的用户，影片中新建投流页支持选择哪组位置？",
+  "prompt": "要同时覆盖找店和借宝前后的顾客，视频里应该勾选哪组三个广告位？",
   "options": [
-   "扫码登录页、退款页、员工签到页",
-   "附近门店、会员积分页、核销历史页",
-   "借宝准备页、设备召回页、个人账单页",
-   "附近门店、借宝准备页、借宝成功页，可多选"
+   "附近门店、借宝准备页、订单详情页",
+   "附近门店、门店详情页、借宝成功页",
+   "附近设备、借宝记录页、借宝成功页",
+   "附近门店、借宝准备页、借宝成功页"
   ],
   "correct": 3,
   "explanation": "影片逐项列出这三个广告位，商户按投放目的选择。",
@@ -217,12 +225,12 @@ function trialScreen(screen) {
  },
  {
   "id": "op-04",
-  "prompt": "推广计划已选好展示位置，下一步怎样配置素材和外链？",
+  "prompt": "推广标题已填，美团和抖音各有一个团购链接。怎样放素材和链接？",
   "options": [
-   "每个广告位用同一段平台分享口令代替素材",
-   "把所有平台链接拼接成一条并写在推广标题里",
-   "填写推广标题，按广告位上传图片或视频，将平台链接填入对应位置",
-   "只传海报，不核对平台与链接的对应关系"
+   "按平台拆成两组素材，把两个链接一并填入推广标题",
+   "按广告位上传素材，把两个团购地址放在同一个链接栏",
+   "按广告位上传推广素材，各团购链接填入相应平台栏",
+   "给素材图片标注平台，把团购地址分别写进图片说明"
   ],
   "correct": 2,
   "explanation": "标题、各位置素材和平台链接各有字段。影片演示美团、大众点评和抖音各自对应的链接位置。",
@@ -230,12 +238,12 @@ function trialScreen(screen) {
  },
  {
   "id": "op-06",
-  "prompt": "演示中点击借宝页的推广后出现“即将打开”平台提示，怎样核验团购链接？",
+  "prompt": "点借宝广告后弹出“即将打开美团”。要确认链接指向正确门店，还要看什么？",
   "options": [
-   "经用户同意跳转，再核对打开的团购页面是否对应目标门店",
-   "看到弹窗即视为团购券已购买",
-   "截取推广图后当作已跳到团购页",
-   "让用户提交付款才能检查链接"
+   "允许跳转后查看团购页的店名",
+   "弹窗里显示的目标平台名称",
+   "推广素材标题中标注的店名",
+   "借宝订单详情上的机柜所属店名"
   ],
   "correct": 0,
   "explanation": "展示、跳转和下单是不同步骤。片中用户允许打开目标平台后才进入团购页。",
@@ -243,12 +251,12 @@ function trialScreen(screen) {
  },
  {
   "id": "op-07",
-  "prompt": "商户问“刚提交，广告已经开始投了吗？”列表中这条记录显示“审核中”。应怎样回答？",
+  "prompt": "商户刚提交推广，目标记录显示“审核中”。此时该怎么登记？",
   "options": [
-   "提交就已经开始曝光，可以报投放完成",
-   "按同样的内容再建一条，第一条会自动生效",
-   "直接引用另一家显示投流中的记录",
-   "这条已提交，当前还在审核，后续从该条记录查看状态"
+   "登记为已开投，定期看该记录的曝光量",
+   "登记为已通过，等第一条曝光数据出现",
+   "登记为待提交，稍后再重新建一条推广",
+   "登记为待审核，继续跟进这条记录的状态"
   ],
   "correct": 3,
   "explanation": "列表分开显示不同投流记录的审核状态，应核对目标记录。",
@@ -256,12 +264,12 @@ function trialScreen(screen) {
  },
  {
   "id": "op-09",
-  "prompt": "已登录商家账号，首页已有这家店的资料。开始内容投放前先做什么？",
+  "prompt": "同一商家已有门店资料。投放前要逐项核对哪组资料？",
   "options": [
-   "另建一家同名店，把照片后补",
-   "核对本店名称、地址、电话和门店照片",
-   "直接复制附近流量最大的门店资料",
-   "只比对店名，电话地址留到曝光后再改"
+   "店名、地址、营业时间、设备照片",
+   "店名、地址、电话和门店实景照",
+   "店名、电话、营业时间、收款码",
+   "店名、地址、设备编号、营业执照"
   ],
   "correct": 1,
   "explanation": "已有资料先核对。教程仅在尚未建店时引导进入创建门店。",
@@ -269,12 +277,12 @@ function trialScreen(screen) {
  },
  {
   "id": "op-11",
-  "prompt": "老板点击“确认添加”后就收起手机，业务员怎样判断这条推文是否已发布？",
+  "prompt": "商家给生成的文案点了“确认添加”。凭哪个结果判断推文已发布？",
   "options": [
-   "“确认添加”后马上算发布成功",
-   "只要系统生成了文字就能统计曝光",
-   "退出再登录，推文就会自动公开",
-   "回到编辑页按页面要求完成发布，再查看最终状态"
+   "生成结果页显示了完整的推文正文",
+   "编辑页已经出现刚刚添加的草稿",
+   "新生成的标题与门店名称已经一致",
+   "回编辑页发布后，查该条状态"
   ],
   "correct": 3,
   "explanation": "确认添加只把草稿带回编辑页，不能作为发布凭证。",
@@ -282,12 +290,12 @@ function trialScreen(screen) {
  },
  {
   "id": "op-12",
-  "prompt": "老板要知道互推内容在顾客端能否正确展示，怎样检查？",
+  "prompt": "要从顾客视角检查互推效果，下面哪份记录能证实门店图文与链接确实展示出来？",
   "options": [
-   "只看商家后台是否保存过推文",
-   "用合作门店总数直接当成已经访问的人数",
-   "从借宝场景或周边门店互推入口核对本店名称、照片、链接，再看实际访问",
-   "用平台宣传片的历史浏览量作为本店数据"
+   "商家后台的草稿截图，含店名、文案和团购地址",
+   "运营计划的截图，含广告位和投放周期",
+   "顾客点击互推入口后看到的店名、照片及链接",
+   "商家保存后的资料截图，含店名、照片和门店电话"
   ],
   "correct": 2,
   "explanation": "操作课列出了顾客入口和三个检查项目，曝光或访问需要数据验证。",
@@ -295,12 +303,12 @@ function trialScreen(screen) {
  },
  {
   "id": "op-14",
-  "prompt": "商家复制了抖音来客授权链接，业务员怎样确认绑定已完成？",
+  "prompt": "商家复制了抖音来客的授权链接。以下哪项可以作为绑定完成的凭据？",
   "options": [
-   "商家用手机浏览器打开链接，登录自己的抖音来客账号完成授权，再返回查询绑定状态",
-   "看到剪贴板提示即可登记成功",
-   "把链接转给业务员，用业务员账号授权",
-   "只刷新商家首页，不需要抖音来客操作"
+   "授权后查到该商户已绑定",
+   "浏览器已打开该店的授权页面",
+   "商家账号已登录抖音来客",
+   "页面提示授权链接已复制"
   ],
   "correct": 0,
   "explanation": "复制链接只是起点，片中以授权后的查询结果确认绑定。",
@@ -308,12 +316,12 @@ function trialScreen(screen) {
  },
  {
   "id": "op-15",
-  "prompt": "顾客把“免押借宝”理解为免费用。按这段赏电小程序录屏，该指给他看哪里？",
+  "prompt": "顾客想确认这次“免押借宝”会怎样收费。业务员应指给他看哪项？",
   "options": [
-   "只看服务通知中的“已下单”",
-   "用押金额推算每次借宝费用",
-   "告诉他所有设备都按本片示例金额收费",
-   "看扫码借宝页的计费规则和支付方式，免押金额与租用费用分别说明"
+   "服务通知里的已下单提示和订单编号",
+   "免押授权里的额度和该笔订单状态",
+   "借宝结果页的设备编号与借出时间",
+   "扫码借宝页的计费规则和支付方式"
   ],
   "correct": 3,
   "explanation": "原片同时展示免押流程及免费时长、单价周期和封顶信息。具体费率以当次设备页面为准。",
@@ -343,7 +351,7 @@ const rules = {pointsPerCorrect:5, threshold:100, raiseAmount:100};
 const examSize = 20;
 const byId = new Map(bank.map(q => [q.id, q]));
 function freshProfile() {
-  return {mastered:[], attempt:null};
+  return {attempt:null};
 }
 function loadProfile() {
   if (currentProfile) return currentProfile;
@@ -403,17 +411,42 @@ function shuffle(items) {
   }
   return result;
 }
-function currentState(profile) {
-  const totalPoints = profile.mastered.length * rules.pointsPerCorrect;
-  const s = {rules, examSize, mastered:profile.mastered.length,
-    remaining:bank.length - profile.mastered.length, balance:totalPoints % rules.threshold,
-    salaryIncrease:Math.floor(totalPoints / rules.threshold) * rules.raiseAmount, attempt:null};
+function snapshotQuestion(question) {
+  const positions = shuffle([0, 1, 2, 3]);
+  return {...question, options:positions.map(i => question.options[i]), correct:positions.indexOf(question.correct)};
+}
+function ensureSnapshots(profile) {
   const a = profile.attempt;
+  if (!a || a.questions) return;
+  // Old versions recorded the verdict but only kept the last feedback with its actual choice.
+  a.questions = {};
+  for (const entry of a.answers) {
+    entry.legacy = true;
+    const f = a.feedback;
+    if (f && f.questionId === entry.questionId && Array.isArray(f.options) && Number.isInteger(f.choice)) {
+      a.questions[entry.questionId] = {id:entry.questionId, prompt:f.prompt, options:f.options,
+        source:f.source, explanation:f.explanation, correct:f.correctChoice};
+      entry.choice = f.choice;
+      entry.legacy = false;
+    }
+  }
+  for (const id of a.ids.slice(a.answers.length)) a.questions[id] = snapshotQuestion(byId.get(id));
+  a.migrated = true;
+  saveProfile(profile);
+}
+function currentState(profile) {
+  const a = profile.attempt;
+  const correct = a ? a.answers.filter(answer => answer.correct).length : 0;
+  const complete = a && a.answers.length === a.ids.length;
+  const earned = correct * rules.pointsPerCorrect;
+  const credit = complete ? earned : 0;
+  const s = {rules, examSize, balance:credit % rules.threshold,
+    salaryIncrease:Math.floor(credit / rules.threshold) * rules.raiseAmount, attempt:null};
   if (a) {
     const answered = a.answers.length;
-    s.attempt = {id:a.id, answered, total:a.ids.length, correct:a.answers.filter(v=>v.correct).length,
-      status:answered === a.ids.length ? 'completed' : 'active', feedback:a.feedback,
-      question:answered < a.ids.length ? byId.get(a.ids[answered]) : null};
+    s.attempt = {id:a.id, answered, total:a.ids.length, correct, earned,
+      status:complete ? 'completed' : 'active', feedback:a.feedback,
+      question:complete ? null : a.questions[a.ids[answered]]};
   }
   return s;
 }
@@ -423,22 +456,23 @@ function request(path, body = {}) {
   setBusy(true);
   try {
     const profile = loadProfile();
+    ensureSnapshots(profile);
     if (path === 'start' && !profile.attempt) {
       const ids = shuffle(bank).slice(0, examSize).map(q => q.id);
-      profile.attempt = {id:trialVisit, ids, answers:[], feedback:null};
+      const questions = {};
+      for (const id of ids) questions[id] = snapshotQuestion(byId.get(id));
+      profile.attempt = {id:trialVisit, ids, questions, answers:[], feedback:null};
       saveProfile(profile);
     }
     if (path === 'answer') {
       const attempt = profile.attempt;
       if (attempt && attempt.id === body.attemptId && attempt.ids[attempt.answers.length] === body.questionId &&
           Number.isInteger(body.choice) && body.choice >= 0 && body.choice < 4) {
-        const question = byId.get(body.questionId);
+        const question = attempt.questions[body.questionId];
         const correct = question.correct === body.choice;
-        if (correct) profile.mastered.push(question.id);
         const points = correct ? rules.pointsPerCorrect : 0;
-        const salaryIncrease = correct && (profile.mastered.length * points) % rules.threshold === 0 ? rules.raiseAmount : 0;
-        attempt.answers.push({questionId:question.id, correct});
-        attempt.feedback = {...question, questionId:question.id, choice:body.choice, correct, correctChoice:question.correct, points, salaryIncrease};
+        attempt.answers.push({questionId:question.id, choice:body.choice, correct});
+        attempt.feedback = {...question, questionId:question.id, choice:body.choice, correct, correctChoice:question.correct, points};
         saveProfile(profile);
       }
     }
@@ -447,7 +481,7 @@ function request(path, body = {}) {
     render();
   } catch (err) {
     showError(err.name === 'SecurityError' || err.name === 'QuotaExceededError'
-      ? '浏览器暂时无法保存本场进度。请允许本站使用本机存储后重试。' : err.message);
+      ? '手机暂时无法保存进度。请留在本页再试。' : err.message);
   } finally { setBusy(false); }
 }
 
@@ -458,25 +492,57 @@ function markRead(a){
 }
 function bar(num,total){return `<div class="track" aria-hidden="true"><span style="width:${Math.min(100,Math.max(0,100*num/total))}%"></span></div>`;}
 function button(text,action,disabled=false){return `<button class="primary" type="button" data-action="${action}"${disabled?' disabled':''}>${esc(text)}</button>`;}
+function choiceText(options, index) {
+  return letters[index] + '　' + esc(options[index]);
+}
 function renderScore(){
-  score.hidden=false;const {threshold,raiseAmount}=state.rules;
-  const answered = state.attempt ? state.attempt.answered : 0;
-  score.innerHTML=`<h2>模拟加薪进度</h2><span class="muted">距下次加薪，已累计</span><div><strong class="big">${esc(state.balance)}</strong><span class="unit">分</span></div>${bar(state.balance,threshold)}<div class="muted">再积 ${esc(Math.max(0,threshold-state.balance))} 分可模拟加薪</div><div class="total"><span>本场已答</span><b>${esc(answered)} / ${esc(state.examSize)} 题</b></div><div class="total"><span>其中答对</span><b>${esc(state.mastered)} 题</b></div><div class="total"><span>模拟月薪累计增加</span><strong>¥ ${esc(state.salaryIncrease)}</strong></div><p class="muted">${state.salaryIncrease && state.balance === 0 ? '本场已达标。加薪积分从 0 重新累计，本场成绩保留。' : '每满 '+esc(threshold)+' 分，模拟月薪增加 '+esc(raiseAmount)+' 元。'}</p>`;
+  score.hidden = false;
+  const a = state.attempt;
+  const done = a && a.status === 'completed';
+  score.innerHTML = `<h2>本场模拟积分</h2><span class="muted">${done ? '交卷得分' : '暂存得分'}</span><div><strong class="big">${a ? a.earned : 0}</strong><span class="unit">分</span></div>
+    <div class="total"><span>本场已答</span><b>${a ? a.answered : 0} / ${state.examSize} 题</b></div>
+    <div class="total"><span>其中答对</span><b>${a ? a.correct : 0} 题</b></div>
+    <div class="total"><span>加薪积分余额</span><b>${state.balance} 分</b></div>
+    <div class="total"><span>模拟月薪增加</span><strong>¥ ${state.salaryIncrease}</strong></div>
+    <p class="muted">${done ? (state.salaryIncrease ? '本场得分已保留。满额积分已兑换为模拟加薪。' : '本场积分已结算。') : '完成 20 题并交卷后才结算加薪积分。'} 每满 ${rules.threshold} 分，模拟月薪增加 ${rules.raiseAmount} 元。</p>`;
+}
+function reviewDetails(attempt){
+  const rows = attempt.answers.map((answer, index) => {
+    const q = attempt.questions[answer.questionId];
+    const title = q ? esc(q.prompt) : '旧版题目';
+    let detail = '<p>旧版未留存本题选项，仅保留当时的判分。</p>';
+    if (q && Number.isInteger(answer.choice)) {
+      detail = `<p>我的答案　${choiceText(q.options,answer.choice)}</p>
+        <p>正确答案　${choiceText(q.options,q.correct)}</p>
+        <p>${esc(q.explanation)}</p><p class="caption">教材出处　${esc(q.source)}</p>`;
+    }
+    return `<li class="${answer.correct ? 'right' : 'wrong'}"><h3>第 ${index+1} 题 · ${answer.correct ? '答对' : '答错'}</h3><strong>${title}</strong>${detail}</li>`;
+  });
+  return `<details class="exam-review"><summary>查看我的逐题明细（${rows.length} 题）</summary>
+    <p class="caption">明细保存在本机，可以截图发给培训负责人。</p>
+    <label><input type="checkbox" id="wrong-only"> 只看错题（${attempt.answers.filter(a=>!a.correct).length} 题）</label>
+    <ol>${rows.join('')}</ol><p class="empty-wrong" hidden>本场全部答对。</p></details>`;
 }
 function render(){
   renderScore();
   const a=state.attempt,n=state.examSize,r=state.rules;
-  if(!a){paper.innerHTML=`<span class="label">随机单选</span><h2>赏电教材试考</h2><p class="intro">本次开放 20 道教材体验题，题目顺序随机。答完可核对 PPT 页码或视频时间。</p><ul class="list"><li>答对一题积 ${esc(r.pointsPerCorrect)} 分，答错立即看正确答案和解析。</li><li>本场刷新可以接着答。重新扫原二维码，会从 0 分开始新的 20 题。</li></ul>${button('开始试考 · 20 题','start')}`;return;}
+  if(!a){paper.innerHTML=`<span class="label">随机单选</span><h2>赏电教材试考</h2><p class="intro">本场 20 道教材题，题目和选项顺序随机。</p><ul class="list"><li>每题 ${esc(r.pointsPerCorrect)} 分，提交后看答案和教材出处，交完整卷才计入模拟加薪。</li><li>本场刷新可以接着答。重新扫原二维码，会从 0 分开始新的 20 题。</li></ul>${button('开始试考 · 20 题','start')}`;return;}
   if(a.feedback && !hasRead(a)){
     const f=a.feedback;const printChoice=i=>`${letters[i]??''}　${esc(f.options?.[i]??'')}`;
-    paper.innerHTML=`<div class="metarow"><b>答题反馈</b><span>${a.answered} / ${a.total}</span></div>${bar(a.answered,a.total)}<h2>${esc(f.prompt)}</h2><div class="feedback ${f.correct?'':'wrong'}"><h3>${f.correct?'答对了，+'+esc(f.points)+' 分':'回答错误，本题 0 分'}</h3>${!f.correct?`<p>你的选择　${printChoice(f.choice)}</p>`:''}<p><strong>正确答案　${printChoice(f.correctChoice)}</strong></p><p>${esc(f.explanation)}</p></div><p class="caption">教材出处　${esc(f.source)}</p>${f.salaryIncrease>0?`<p class="raise">本次达标，模拟月薪增加 ${esc(f.salaryIncrease)} 元，积分已清零。</p>`:''}${button(a.status==='completed'?'看本场成绩':'下一题','next')}`;return;
+    paper.innerHTML=`<div class="metarow"><b>答题反馈</b><span>${a.answered} / ${a.total}</span></div>${bar(a.answered,a.total)}<h2>${esc(f.prompt)}</h2><div class="feedback ${f.correct?'':'wrong'}"><h3>${f.correct?'答对了，+'+esc(f.points)+' 分':'回答错误，本题 0 分'}</h3>${!f.correct?`<p>你的选择　${printChoice(f.choice)}</p>`:''}<p><strong>正确答案　${printChoice(f.correctChoice)}</strong></p><p>${esc(f.explanation)}</p></div><p class="caption">教材出处　${esc(f.source)}</p>${button(a.status==='completed'?'看本场成绩':'下一题','next')}`;return;
   }
   if(a.status==='completed'){
-    paper.innerHTML=`<span class="label">本场成绩</span><h2>已完成 ${esc(a.total)} 道题</h2><div class="result"><div>答对<b>${esc(a.correct)} 题</b></div><div>答错<b>${esc(a.answered-a.correct)} 题</b></div><div>本场获得<b>${esc(a.correct*r.pointsPerCorrect)} 分</b></div></div><p class="sub">可以截图保存成绩。下一位重新扫码，就能从第 1 题开始。</p>${button('下一位从零开始','new-visitor')}`;return;
+    paper.innerHTML=`<span class="label">本场成绩</span><h2>已完成 ${esc(a.total)} 道题</h2><div class="result"><div>答对<b>${esc(a.correct)} 题</b></div><div>答错<b>${esc(a.answered-a.correct)} 题</b></div><div>本场获得<b>${esc(a.correct*r.pointsPerCorrect)} 分</b></div></div><p class="sub">本场已交卷。可以截图保存成绩和答题明细。</p>${reviewDetails(currentProfile.attempt)}${button('下一位从零开始','new-visitor')}`;return;
   }
   const q=a.question;
-  paper.innerHTML=`<div class="metarow"><b>第 ${esc(a.answered+1)} / ${esc(a.total)} 题</b><span>单选 · ${esc(r.pointsPerCorrect)} 分</span></div>${bar(a.answered,a.total)}<h2 id="prompt">${esc(q.prompt)}</h2><div class="choices" role="group" aria-labelledby="prompt">${q.options.map((v,i)=>`<button class="choice" type="button" data-choice="${i}" aria-pressed="false"><span class="key">${letters[i]}</span><span>${esc(v)}</span></button>`).join('')}</div>${button('提交答案','answer',true)}`;
+  paper.innerHTML=`<div class="metarow"><b>第 ${esc(a.answered+1)} / ${esc(a.total)} 题</b><span>单选 · ${esc(r.pointsPerCorrect)} 分</span></div>${bar(a.answered,a.total)}<h2 id="prompt">${esc(q.prompt)}</h2><div class="choices" role="group" aria-labelledby="prompt">${q.options.map((v,i)=>`<button class="choice" type="button" data-choice="${i}" aria-pressed="false"><span class="key">${letters[i]}</span><span>${esc(v)}</span></button>`).join('')}</div>${button(a.answered+1 === a.total ? '提交最后一题并交卷' : '提交答案','answer',true)}`;
 }
+paper.addEventListener('change',event=>{
+  if (event.target.id !== 'wrong-only') return;
+  const review = event.target.closest('.exam-review');
+  for (const row of review.querySelectorAll('.right')) row.hidden = event.target.checked;
+  review.querySelector('.empty-wrong').hidden = !event.target.checked || !!review.querySelector('li.wrong');
+});
 paper.addEventListener('click',event=>{
   const b=event.target.closest('button');if(!b||busy||b.disabled)return;
   if(b.hasAttribute('data-choice')){selection=Number(b.dataset.choice);for(const opt of paper.querySelectorAll('[data-choice]'))opt.setAttribute('aria-pressed',String(opt===b));paper.querySelector('[data-action="answer"]').disabled=false;return;}
