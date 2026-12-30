@@ -109,6 +109,27 @@
 #sd-dispatch .mobile .seg{background:var(--line)}
 @container pc (max-width:570px){#sd-dispatch .casesGrid{grid-template-columns:1fr}#sd-dispatch .casesGrid button{padding:9px 11px}}
 @container sd (max-width:500px){#sd-dispatch .top{padding:9px 12px;gap:5px}#sd-dispatch .top .tools{width:auto;flex-grow:1;justify-content:flex-end}#sd-dispatch .top .tools button{font-size:12px;padding-inline:5px}#sd-dispatch .top .brand{display:none}#sd-dispatch .top .tools button:nth-child(2){display:none}#sd-dispatch .switcher{margin-top:7px}#sd-dispatch .frame{border-radius:20px;padding:3px}#sd-dispatch .screen{border-radius:17px}#sd-dispatch .status{display:none}#sd-dispatch .mobile{gap:7px}#sd-dispatch .head .f16{font-size:14px}}
+#sd-dispatch .dept{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
+#sd-dispatch .dept button{padding:9px 2px 8px;display:flex;flex-direction:column;gap:2px;line-height:1.35;color:var(--sub);border:1px solid var(--line);border-radius:10px;background:var(--paper);font-size:12px}
+#sd-dispatch .dept b{font-size:21px;line-height:1.2;letter-spacing:-.6px;color:var(--ink)}
+#sd-dispatch .dept button.chosen{background:var(--solid);color:white;border-color:var(--solid);box-shadow:0 3px 6px var(--shadow)}
+#sd-dispatch .dept .chosen b{color:white}
+#sd-dispatch .dept .badge{display:inline-block;background:light-dark(#d72934,#ff6d67);border-radius:9px;width:7px;height:7px;vertical-align:middle;margin-left:4px}
+#sd-dispatch .dept .short{display:none}
+#sd-dispatch .alertbar{background:color-mix(in srgb,var(--bad) 7%,var(--paper));border-radius:10px;padding:9px 11px;color:var(--bad);font-size:13px}
+#sd-dispatch .workrow{padding:14px 16px;display:grid;gap:9px;border-top:1px solid var(--line);font-size:13px}
+#sd-dispatch .workrow .store{display:inline;text-align:left;padding:0;border:0;background:none;font-size:15px;font-weight:600;min-height:26px}
+#sd-dispatch .actionLine{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+#sd-dispatch .workrow .actionLine small{flex:1;min-width:105px}
+#sd-dispatch .search{width:100%;padding:9px 12px;font-size:14px;border-radius:9px;border:1px solid var(--line);color:var(--ink);background:var(--bg)}
+#sd-dispatch .workrow[hidden],#sd-dispatch [hidden]{display:none}
+#sd-dispatch .units{border:1px solid var(--line);border-radius:12px;padding:12px;display:grid;gap:9px}
+#sd-dispatch .device{padding-top:8px;border-top:1px solid var(--line);font-size:13px}
+#sd-dispatch .routebar{font-size:12px;background:var(--bluebg);color:var(--blue);border-radius:9px;padding:8px 11px}
+#sd-dispatch .sheet{background:var(--bg);border-radius:10px;padding:12px}
+#sd-dispatch .micro{font-size:12px}
+@container pc (max-width:470px){#sd-dispatch .dept .short{display:inline}#sd-dispatch .dept button{font-size:12px;padding:8px 0;gap:4px}#sd-dispatch .dept{gap:4px}#sd-dispatch .dept button span{height:32px;display:flex;align-items:center;justify-content:center;text-align:center}#sd-dispatch .workrow{padding:12px}#sd-dispatch .search{font-size:16px}#sd-dispatch .head{padding:10px 12px}}
+@container sd (max-width:500px){#sd-dispatch .top .tools button:nth-child(2){display:inline-flex}#sd-dispatch .top .tools button:nth-child(2) svg{display:none}#sd-dispatch .top .f16{font-size:14px}}
 </style>
 <script>
 (()=>{
@@ -123,48 +144,60 @@ const seg=(prefix,items,value,extra='')=>`<div class="seg ${extra}">${items.map(
 const pill=(txt,cl='blue')=>`<span class="pill ${cl}">${txt}</span>`;
 const pair=(a,b)=>`<div class="pair"><span>${a}</span><strong>${b}</strong></div>`;
 const ava=n=>`<span class="avatar">${n.slice(0,1)}</span>`;
-const names=teams.flatMap(t=>t.slice(2)),region=t=>teams[t.c][1],city=t=>teams[t.c][0],sn=t=>'SD '+(860210+t.id);
-const key='sd-urgent-walk-v6';
+const names=teams.flatMap(t=>t.slice(2)),region=t=>teams[t.c][1],city=t=>teams[t.c][0],cabinet=(t,i)=>'SD '+(860210+t.id+i*1000),sn=t=>cabinet(t,t.unit||0);
+const key='sd-urgent-walk-v7';
 let s;
 const time=m=>`${m>=2880?'第'+(Math.floor(m/1440)+1)+'天 ':m>=1440?'次日 ':''}${String(Math.floor(m/60)%24).padStart(2,'0')}:${String(m%60).padStart(2,'0')}`;
 const log=(t,msg)=>{t.log.push([s.now,msg]);if(t.log.length>50)t.log.splice(1,1)};
 function make(i,id=i){
  const [name,c,k,h,addr]=seeds[i],t={id,name:name+(id>=6?' · '+(id-5)+'店':''),c,k,h,addr,at:s.now,log:[],who:'',via:false,online:false,owner:'',p:0,declined:[],step:'',pay:'待处理',result:'',off:i===1||i===3};
- t.orig=t.off?(i===1?'刘澄':'李哲'):teams[c][2+(i===4?1:0)];t.owner=t.orig;
+ t.orig=t.off?(i===1?'刘澄':'李哲'):teams[c][2+(i===4?1:0)];t.owner=t.orig;t.unit=0;t.count=i===0?3:1;t.held=k===2&&!s.rules[k][0];if(t.held)t.pay='挂起';
  const [auto,when]=s.rules[k];t.p=auto?6:0;t.due=s.now+[0,Math.max(0,120-h*60),0][when];if(when===2)t.due=(Math.floor(s.now/1440)+1)*1440+900;
  log(t,auto?'系统识别离线 · '+triggers[when]:'运营待选 · 手动首派');
  if(t.p===6&&t.due<=s.now)first(t,true);
  return t
 }
-function first(t,auto){t.p=1;log(t,(auto?'系统自动派给':'手动派给')+'总负责人 '+lead)}
+function first(t,auto){t.p=1;t.held=false;t.pay='待处理';log(t,(auto?'系统自动派给':'手动派给')+'总负责人 '+lead)}
 function initial(){
- s={version:6,now:610,rules:[[true,0],[false,0],[false,0],[true,0]],tasks:[],role:-1,person:0,app:0,side:0,page:'list',mob:'home',tab:0,focus:0,mid:0,checked:[],batch:[],route:0,target:0,notice:'',tip:'',scenario:-1};
+ s={version:7,queue:0,query:"",now:610,rules:[[true,0],[false,0],[false,0],[true,0]],tasks:[],role:-1,person:0,app:0,side:0,page:'list',mob:'home',tab:0,focus:0,mid:0,checked:[],batch:[],route:0,target:0,notice:'',tip:'',scenario:-1};
  s.tasks=seeds.map((_,i)=>make(i));
  const a=s.tasks[4];a.via=true;a.p=2;log(a,'周明远 派给深圳区域负责人 陈悦');
  const b=s.tasks[5];b.p=3;b.who=names[0];b.assigned=s.now;log(b,'周明远 直派业务员 林小川')
 }
-function restore(data){if(data?.version===6&&Array.isArray(data.tasks)&&data.tasks.length&&data.rules?.length===4){s=JSON.parse(JSON.stringify(data));return true}return false}
-initial();
-s.page='cases';
+function restore(data){if(data?.version===7&&Array.isArray(data.tasks)&&data.tasks.length&&data.rules?.length===4){s=JSON.parse(JSON.stringify(data));return true}return false}
+function demo(){
+ initial();
+ const add=(id,name,who,p,minutes,props,events)=>{
+  const a=make(0,id);Object.assign(a,{name,who,p,orig:who,owner:who,at:s.now-minutes-8,via:true,count:1,assigned:s.now-minutes},props);
+  a.log=[[a.at,'系统自动派给总负责人 '+lead],[a.at+2,'周明远 下派给区域负责人 陈悦'],[a.assigned,'陈悦 下派给业务员 '+who],...events.map(([m,x])=>[s.now-m,x])];s.tasks.push(a)
+ };
+ add(6,'海棠小厨','林小川',3,65,{warned:true},[[5,'已满 60 分钟未接单，提醒负责人 陈悦']]);
+ add(7,'松间书店','何佳',5,100,{pay:'暂不出款',result:'闭店',loc:530,accepted:515,done:535},[[95,'何佳 已接单'],[80,'何佳 到店定位匹配'],[75,'闭店报备 · 暂不出款']]);
+ add(8,'岸边茶馆','何佳',4,55,{step:'hold',pay:'已出款',paidAt:580,loc:570,scanned:571,accepted:560},[[50,'何佳 已接单'],[40,'到店定位通过'],[39,'机柜扫码匹配'],[35,'何佳 申请先出款再回收'],[30,'原单已出款，等待何佳收回设备'],[15,'实物尚未收回 · 提醒负责人跟进']]);
+ add(9,'春山面包房','林小川',5,95,{result:'通电成功',loc:540,scanned:541,onlineAt:548,done:549,record:'通电成功 · 林小川',online:true,accepted:520,pay:'已出款',paidAt:555},[[90,'林小川 已接单'],[70,'到店定位匹配'],[69,'扫码核验通过'],[61,'通电维护成功 · 林小川'],[55,'原单出款成功']]);
+ Object.assign(s.tasks[5],{assigned:551,at:545,log:[[545,'系统自动派给总负责人 '+lead],[551,'周明远 直派业务员 林小川']]})
+}
+demo();
 try{if(!restore(window.openai?.widgetState?.privateContent))restore(JSON.parse(localStorage.getItem(key)))}catch{}
 const task=id=>s.tasks.find(t=>t.id===id),focus=()=>task(s.focus),mine=()=>s.tasks.filter(t=>t.who===names[s.person]),vis=()=>s.tasks.filter(t=>s.role===-1||(t.c===s.role&&t.via&&t.p>=2&&t.p<=5)),can=t=>s.role===-1?[0,1,2].includes(t.p):s.role===t.c&&t.via&&t.p===2;
 const save=()=>{try{localStorage.setItem(key,JSON.stringify(s))}catch{}try{if(JSON.stringify(s).length<6200)window.openai?.setWidgetState?.({modelContent:{view:s.page,completed:s.tasks.filter(t=>t.p===5).length},privateContent:s})?.catch(()=>{})}catch{}};
-const due=t=>{const n=t.assigned+120-(t.done||s.now);return n>0?'剩余 '+Math.floor(n/60)+'时'+n%60+'分':'已超时 '+Math.abs(n)+' 分钟'};
+const late=t=>t.p===3&&s.now-t.assigned>=60;
+const due=t=>t.p===3?(late(t)?'已等 '+(s.now-t.assigned)+' 分钟':'距提醒 '+(t.assigned+60-s.now)+' 分钟'):t.accepted!=null?time(t.accepted)+' 已接单':'已接单';
 const stageNames={request:'申请待处理',approved:'已出款待回收',hold:'待跟进回收',arrive:'已到店',scan:'机柜已核对',power:'等待提交',return:'待确认回收',report:'异常报备',apply:'现场申请中',work:'已接单'};
-const phase=t=>t.result||stageNames[t.step]||(t.p===3&&t.assigned+120<=s.now?'接单超时':stage[t.p]);
+const phase=t=>t.held?'长期挂起':late(t)?'超时未接':t.result||stageNames[t.step]||stage[t.p];
 const paid=t=>t.pay==='已出款',ready=t=>t.pay==='待出款',need=t=>ready(t)||['request','approved','hold'].includes(t.step)||paid(t)&&!t.collected&&t.step==='return';
 const pending=()=>s.tasks.filter(need);
 const original=t=>t.orig+' · '+(t.off?'已离职':t.declined.includes(t.orig)?'已拒单':'在职');
-const preferred=t=>!t.off&&!t.declined.includes(t.orig);
+const preferred=t=>!t.off&&!t.reopen&&!t.declined.includes(t.orig);
 const options=rows=>teams[rows[0].c].slice(2).map(n=>rows.every(t=>!t.declined.includes(n)&&(!preferred(t)||t.orig===n))?n:'');
 const failed=t=>['闭店','找不到门店','无法通电或回收'].includes(t.result);
-const outcome=t=>t.step==='hold'||t.step==='approved'?'已出款，待回收':t.pay;
+const awaiting=t=>paid(t)&&!t.collected&&t.p===4;const outcome=t=>awaiting(t)?'已出款，待回收':t.pay;
 const hours=t=>{const x=t.h+Math.floor((s.now-t.at)/60);return x>=24?Math.floor(x/24)+'天'+(x%24?x%24+'小时':''):x+'小时'};
 const current=t=>t.p===1?lead:t.p===2?region(t):t.who||'未派单';
 const status=t=>pill(phase(t),failed(t)?'warn':t.p===5?'ok':t.p===0||t.p===6?'warn':t.p>=3?'bad':'blue');
 const showStep=t=>`<div class="steps">${['首派','总负责人',...(t.via?['区域负责人']:[]),'业务员','处置结果'].map((txt,i)=>{const n=[0,1,...(t.via?[2]:[]),3,5][i],v=t.p===6?0:t.p;return `${i?'<b></b>':''}<span class="step ${n===v||n===3&&v===4?'active':n<v?'past':''}"><i>${n<v||v===5?icon('check',13):i+1}</i>${txt}</span>`}).join('')}</div>`;
 function bar(){
- return `<div class="top fl apart"><div class="fl"><span class="brand">${icon('bolt',23)}</span><div><div class="f16">赏电 · 紧急维护</div><small>现场处置版 · 模拟数据</small></div></div><div class="fl tools">${btn('cases','体验场景 '+icon('arrow',14),'soft')}${btn('clock',icon('clock',15)+time(s.now)+' ＋1h','',s.now>=6660)}${btn('restart',icon('reset',15)+'重来')}</div></div>${seg('side',['PC 派单后台','业务员移动端'],s.side,'narrow switcher')}`
+ return `<div class="top fl apart"><div class="fl"><span class="brand">${icon('bolt',23)}</span><div><div class="f16">赏电 · 紧急维护</div><small>负责人版 · 模拟数据</small></div></div><div class="fl tools">${btn('cases','体验场景 '+icon('arrow',14),'soft')}${btn('clock',icon('clock',15)+time(s.now)+' ＋1h','',s.now>=6660)}${btn('restart',icon('reset',15)+'重来')}</div></div>${seg('side',['PC 派单后台','业务员移动端'],s.side,'narrow switcher')}`
 }
 function pc(){
  const opts=[[-1,'总负责人 · '+lead],[-2,'运营 · 出款处理'],...teams.map((a,i)=>[i,a[0]+'区域负责人 · '+a[1]])];
@@ -184,22 +217,46 @@ const samples=[
  ['闭店或找不到店','无法通电也未收回，暂不出款']
 ];
 function cases(){
- return `<div class="pane st"><div class="fl apart f16">选择体验场景${btn('list','自由派单','link')}</div><div class="info"><small class="blue">从场景 1 开始 · 依次切换三个角色</small><div class="fl apart" style="padding:10px 3px 1px;text-align:center">${[[lead,"总负责人"],[teams[0][1],"区域负责人"],[names[0],"业务员"]].map(([n,r])=>`<div><strong>${n}</strong><small>${r}</small></div>`).join(icon("arrow",14))}</div></div><div class="casesGrid">${[0,3,4,5,6,7,1,2].map((i,k)=>btn('case'+i,`<span class="avatar">${k+1}</span><span class="grow"><strong>${samples[i][0]}</strong><small>${samples[i][1]}</small></span>${icon('arrow',15)}`,'pick'+(k===0?' on':''))).join('')}</div><small>选择场景将重置本机演示进度。所有定位、扫码和出款均为模拟。</small></div>`
+ return `<div class="pane st"><div class="fl apart f16">选择体验场景${btn('workspace','负责人工作台','link')}</div><div class="fl">${btn('restart','五页工作台 · 含示例任务','pri grow')}${btn('multiDemo','一户三柜','soft')}</div><div class="info"><small class="blue">从场景 1 开始 · 依次切换三个角色</small><div class="fl apart" style="padding:10px 3px 1px;text-align:center">${[[lead,"总负责人"],[teams[0][1],"区域负责人"],[names[0],"业务员"]].map(([n,r])=>`<div><strong>${n}</strong><small>${r}</small></div>`).join(icon("arrow",14))}</div></div><div class="casesGrid">${[0,3,4,5,6,7,1,2].map((i,k)=>btn('case'+i,`<span class="avatar">${k+1}</span><span class="grow"><strong>${samples[i][0]}</strong><small>${samples[i][1]}</small></span>${icon('arrow',15)}`,'pick'+(k===0?' on':''))).join('')}</div><small>选择场景将重置本机演示进度。所有定位、扫码和出款均为模拟。</small></div>`
 }
 function payments(){
  const rows=s.tasks.filter(t=>need(t)||paid(t)||failed(t)).sort((a,b)=>Number(b.step==='request')-Number(a.step==='request'));
  return `<div class="pane st"><div class="fl apart"><strong class="f16">现场出款处理</strong>${btn('tohead','回总负责人','link')}</div>${rows.map(t=>`<div class="rule"><div><strong>${t.name}</strong> · ${city(t)}<small>TX${3108+t.id} · ${phase(t)} · ${t.who||'系统'}</small></div>${pill(outcome(t),paid(t)?'ok':ready(t)?'blue':'warn')}${btn('view'+t.id,ready(t)||t.step==='request'?'去处理':'查看',ready(t)||t.step==='request'?'pri':'')}</div>`).join('')||'<div class="empty">暂无出款记录</div>'}<small>仅模拟原提现单的处理状态，不连接支付渠道。</small></div>`
 }
+const sections=['待分派','维护中','异常待跟进','已出款待回收','已完成'];
+const groupOf=t=>failed(t)?2:awaiting(t)?3:t.p===5&&paid(t)?4:[0,1,2,6].includes(t.p)?0:1;
+function best(rows){
+ const list=options(rows),other=list.findIndex(n=>n&&n!==rows[0].lastWorker);
+ return other>=0?other:list.findIndex(Boolean)
+}
+const amount=t=>'¥'+(126.5+t.id*23.25).toFixed(2);
+const agentName=()=>s.role===-1?lead:teams[s.role]?.[1]||'运营';
+const screenIntro=['可勾选批量下派。长期挂起的单，手动首派后再处理。','派给业务员满 60 分钟未接单，提醒负责人，不自动转派。','报备不出款。可查询原单、补记跟进情况或重新安排。','按经办业务员跟进。收到实物并确认后，任务才移入已完成。','出款已确认。可查维护结果、设备归属和原单流转记录。'];
+function menu(){
+ const rows=vis(),counts=sections.map((_,i)=>rows.filter(t=>groupOf(t)===i).length),urgent=rows.filter(late).length;
+ return `<div class="dept" aria-label="负责人工作台">${sections.map((x,i)=>`<button type="button" data-a="queue${i}" aria-label="${x} ${counts[i]} 单" aria-pressed="${s.queue===i}" class="${s.queue===i?'chosen':''}"><b>${counts[i]}${i===1&&urgent?'<i class="badge"></i>':''}</b><span>${i===2?'异常<br class="short">待跟进':i===3?'已出款<br class="short">待回收':x}</span></button>`).join('')}</div>${urgent?`<div class="fl apart alertbar"><strong>${urgent} 单满 60 分钟未接</strong>${s.queue===1?'可催接或收回重派':btn('queue1','去处理 '+icon('arrow',14),'hot')}</div>`:''}`
+}
+function managerRow(t){
+ const q=groupOf(t),hint=q===1?(ready(t)?'维护已处理 · 原单待出款':t.step==='request'?'等待运营处理':due(t)):q===2?'原单暂不出款 · '+time(t.done)+' 报备':q===3?time(t.paidAt)+' 已出款 · 待收回':time(t.paidAt)+' 已出款 · '+amount(t);
+ const who=q===3?'经办业务员：'+t.who:t.result==='自然恢复'?'系统自动关闭':'业务员：'+t.who;
+ const go=q===4?'':btn('view'+t.id,'详情','link');
+ return `<div class="workrow" data-row="${t.id}"><div class="fl apart"><div>${btn('view'+t.id,t.name,'store')} ${t.count>1?pill(t.count+' 台'):''}<small>${city(t)} · TX${3108+t.id} · ${sn(t)}</small></div>${status(t)}</div>
+ <div class="fl apart"><strong>${who}</strong><span class="${late(t)?'bad':'muted'}">${hint}</span></div>
+ ${t.called!=null&&q===1||t.followAt!=null&&[2,3].includes(q)?`<small>最近跟进 · ${time(q===1?t.called:t.followAt)} · ${t.note}</small>`:''}
+ <div class="actionLine">${go}${q===1?late(t)?btn('ring'+t.id,'电话催接','soft')+btn('take'+t.id,'收回重派','pri'):t.p===3?btn('fast'+t.id,'快进至 60 分钟','soft')+btn('openjob'+t.id,'去接单','pri'):ready(t)||t.step==='request'?btn('handle'+t.id,'运营处理','pri'):btn('openjob'+t.id,'继续维护','pri'):q===2?btn('note'+t.id,'记录跟进','soft')+btn('redo'+t.id,'重新安排','pri'):q===3?btn('chase'+t.id,'催办回收','soft')+btn('openjob'+t.id,'业务员确认回收','pri'):btn('view'+t.id,'查看记录','soft')}</div></div>`
+}
 function list(){
- const rows=vis(),chosen=s.checked.map(task),n=chosen.length;
- return `<div class="pane st"><div class="fl apart"><div class="f18">提现维护派单</div>${s.role<0?btn('rules',icon('rules',16)+'首派规则'):pill(teams[s.role][0]+'区域')}</div>
- <div class="fl apart"><small>在职原业务员优先，拒单后可转派</small>${btn('desk','运营出款 · '+pending().length+' 待办',pending().length?'hot':'soft')}</div>
- ${s.notice?`<div class="info fl apart"><span>${s.notice}</span>${btn('clear','知道了','link')}</div>`:''}
+ const q=s.queue,rows=vis().filter(t=>groupOf(t)===q).sort((a,b)=>Number(late(b))-Number(late(a))||(late(a)?a.assigned-b.assigned:0)),chosen=s.checked.map(task),n=chosen.length;
+ const head=`<div class="pane st"><div class="fl apart"><div class="f18">负责人工作台</div>${s.role===-1?btn('rules',icon('rules',16)+'首派规则'):pill(teams[s.role][0]+'区域')}</div>${menu()}
+ <div class="fl apart"><strong>${sections[q]} · ${rows.length}</strong>${s.role<0?btn('desk','运营出款 · '+pending().length+' 待办','link'):btn('tohead','切回总负责人','link')}</div>
+ <small>${screenIntro[q]}</small>${s.notice?`<div class="info fl apart"><span>${s.notice}</span>${btn('clear','知道了','link')}</div>`:''}`;
+ if(q!==0)return head+`<input class="search" type="search" placeholder="查商户、业务员、机柜编号或提现单" aria-label="查询任务"></div>${rows.map(managerRow).join('')}<div class="empty" data-empty ${rows.length?'hidden':''}>暂无符合条件的任务</div>`;
+ return head+`
  <div class="fl apart"><span class="muted">共 ${rows.length} 家 · 已选 ${n} 家</span><div class="fl">${s.role<0?btn('batch0','手动首派','',!n||chosen.some(t=>t.p!==0)):''}${btn('batch1','批量派单','soft',!n||chosen.some(t=>!can(t)||t.p===0||t.c!==chosen[0].c))}</div></div>
  ${n>0?'<small>手动首派可跨区域。下派时请选择同一区域、可派的任务。</small>':''}</div>
  <div class="row cols"><span></span><span>商户 / 原业务员</span><span>离线情况</span><span>状态 / 当前处理人</span><span style="text-align:center">操作</span></div>
- ${rows.map(t=>`<div class="row">${can(t)?`<input aria-label="选择${t.name}" type="checkbox" data-id="${t.id}" ${s.checked.includes(t.id)?'checked':''}>`:'<span></span>'}<div>${btn('view'+t.id,t.name,'store')}<small>${city(t)} · ${original(t)}</small></div><div>${t.collected?"已收回":t.online?'<span class="ok">已恢复在线</span>':hours(t)}<small>${t.k===3?'提现后离线':t.k===2?'提现前 ＞7 天':t.k===1?'提现前 ＞24h 至 7 天':'提现前 ≤24 小时'}</small></div><div>${status(t)}<small>${current(t)}${t.p===5?" · "+t.pay:""}</small></div>${can(t)?btn('dispatch'+t.id,t.p===0?'手动首派':t.declined.length?'转派':t.p===1||s.role>=0&&t.p===2?'派单':'转派',t.p===1||s.role>=0&&t.p===2?'pri':'soft'):btn('view'+t.id,'详情')}</div>`).join('')||'<div class="empty">暂无分到本区域的任务</div>'}
- <div class="end fl apart"><small>点击商户名称可查看流转记录</small>${s.role<0?btn('new',icon('plus',14)+'模拟新单','link'):btn('tohead','切回总负责人','link')}</div>`
+ ${rows.map(t=>`<div class="row">${can(t)?`<input aria-label="选择${t.name}" type="checkbox" data-id="${t.id}" ${s.checked.includes(t.id)?'checked':''}>`:'<span></span>'}<div>${btn('view'+t.id,t.name,'store')}<small>${city(t)} · ${original(t)}</small></div><div>${t.count>1?t.count+' 台 · '+hours(t):t.collected?"已收回":t.online?'<span class="ok">已恢复在线</span>':hours(t)}<small>${t.k===3?'提现后离线':t.k===2?'提现前 ＞7 天':t.k===1?'提现前 ＞24h 至 7 天':'提现前 ≤24 小时'}</small></div><div>${status(t)}<small>${current(t)}${t.p===5?" · "+t.pay:""}</small></div>${can(t)?btn('dispatch'+t.id,t.p===0?'手动首派':t.reopen||t.declined.length?'转派':t.p===1||s.role>=0&&t.p===2?'派单':'转派',t.p===1||s.role>=0&&t.p===2?'pri':'soft'):btn('view'+t.id,'详情')}</div>`).join('')||'<div class="empty">暂无分到本区域的任务</div>'}
+ <div class="end fl apart"><small>点击商户查看流转记录</small>${s.role<0?btn('new',icon('plus',14)+'模拟新单','link'):btn('tohead','切回总负责人','link')}</div>`
 }
 function rules(){
  return `<div class="pane st"><div class="fl apart f16">${btn('list',icon('back')+'返回','link')}首派规则${btn('saveRules','保存规则','pri')}</div><div class="info fl">${ava(lead)}<div>首派统一给总负责人 · ${lead}<small>手动模式下可选择派单，也可以暂不处理。</small></div></div>
@@ -211,19 +268,20 @@ function assign(){
  return `<div class="pane st"><div class="fl apart">${btn('list',icon('back')+'取消','link')}<span class="f16">${manual?'手动首派':s.role<0?'总负责人派单':'区域负责人派单'}</span><span class="muted">${tasks.length} 家</span></div>
  <div class="box st">${tasks.map(x=>`<div><div class="fl apart"><strong>${x.name}</strong><span class="muted">${city(x)} · 离线 ${hours(x)}</span></div><div class="fl apart"><small>商户原业务员</small>${pill(original(x),preferred(x)?'blue':'warn')}</div></div>`).join('')}</div>
  ${manual?`<div class="fl">${ava(lead)}<div>${lead}<small>业务总负责人</small></div></div>`:`${s.role<0?seg('route',['派给区域负责人','直接派给业务员'],s.route):''}
- ${s.route?`<div class="info">${!allowed.some(Boolean)?'没有共同可派人员，请分开派单或联系负责人。':tasks.some(preferred)?'原业务员在职，需先派给本人。本人拒单后可转派。':'可派给本区域其他在职业务员。'}</div>`:''}
- <strong>${city(t)} · 选择${s.route?'业务员':'区域负责人'}</strong>${opts.map((name,i)=>btn('pick'+i,`${ava(name)}<span class="grow">${name} ${s.route&&tasks.some(x=>x.orig===name)?pill('原业务员'):''}<small>${!allowed[i]?(tasks.some(x=>x.declined.includes(name))?'已拒单':'待原业务员拒单后可选'):city(t)+(s.route?' · 在职业务员':'区域负责人')+' · 处理中 '+s.tasks.filter(x=>current(x)===name&&x.p<5).length+' 单'}</small></span>${s.target===i&&allowed[i]?icon('check'):''}`,'pick '+(s.target===i&&allowed[i]?'on':''),!allowed[i])).join('')}`}
+ ${s.route?`<div class="info">${!allowed.some(Boolean)?'没有共同可派人员，请分开派单或联系负责人。':tasks.some(preferred)?'原业务员在职，优先派本人。拒单或超时收回后可重派。':'可派给本区域其他在职业务员。'}</div>`:''}
+ <strong>${city(t)} · 选择${s.route?'业务员':'区域负责人'}</strong>${opts.map((name,i)=>btn('pick'+i,`${ava(name)}<span class="grow">${name} ${s.route&&tasks.some(x=>x.orig===name)?pill('原业务员'):''}<small>${!allowed[i]?(tasks.some(x=>x.declined.includes(name))?'已拒单':'拒单或超时收回后可选'):city(t)+(s.route?' · 在职业务员':'区域负责人')+' · 处理中 '+s.tasks.filter(x=>current(x)===name&&x.p<5).length+' 单'}</small></span>${s.target===i&&allowed[i]?icon('check'):''}`,'pick '+(s.target===i&&allowed[i]?'on':''),!allowed[i])).join('')}`}
  ${btn('confirm',icon('send')+(manual?'确认派给 '+lead:allowed[s.target]?'确认派给 '+opts[s.target]:'暂无可派人员'),'pri full',!manual&&!allowed[s.target])}
  <small>${manual?'任务将进入总负责人的待派列表。':s.route?'业务员将从 App 或小程序的「紧急维护」接单。':'下一步切换到区域负责人，继续派单。'}</small></div>`
 }
 function finance(t){
  if(s.role!==-2){
+ if(awaiting(t))return '';
  const hint=t.step==='request'?'业务员在店等待 · 申请先出款再回收':ready(t)?'原提现单可继续出款':paid(t)&&!t.collected&&t.step?'款已付，仍需回收设备':'';
  return hint?`<div class="stripe stack">${hint}${btn('finance','切换到运营处理','full')}</div>`:''
  }
  if(t.step==='request'||ready(t)){
  return `<div class="${t.step==='request'?'stripe':'info'} st"><strong>${t.step==='request'?'紧急 · 先出款再回收':'原提现单待出款'}</strong>
- ${pair('商户',t.name)}${pair('申请单号','TX'+(3108+t.id))}${pair('出款依据',t.step==='request'?'商户要求先到账再交设备':t.result)}
+ ${pair('商户',t.name)}${pair('申请单号','TX'+(3108+t.id))}${pair('整笔出款金额',amount(t))}${pair('出款依据',t.step==='request'?'商户要求先到账再交设备':t.result)}
  ${t.step==='request'?pair('现场申请人',t.who)+'<small>设备尚未收回，出款后须跟进回收。</small>':''}
  ${s.ask===t.id?`<div class="box stack"><strong>确认模拟出款？</strong><small>仅处理该笔原提现单，无真实资金流转。</small><div class="fl">${btn('cancelpay','取消','grow')}${btn('pay','确认模拟出款','pri grow')}</div></div>`:btn('askpay','模拟出款','pri full')}
  ${t.step==='request'?btn('deny','退回申请，暂不出款','full'):''}</div>`
@@ -231,17 +289,42 @@ function finance(t){
  if(paid(t))return `<div class="${t.step?'stripe':'good'} stack">${t.step?'已出款，待回收 · '+t.who+' 已收到通知':'出款成功 · 此单不可重复出款'}${t.step?btn('resume','回业务员端确认回收','pri full'):''}</div>`
  return ''
 }
+function unitPanel(t){
+ if(t.count===1)return '';
+ const released=ready(t)||paid(t);
+ return `<div class="units"><div class="fl apart"><strong>一户多柜 · ${t.count} 台</strong>${pill('整笔 '+amount(t))}</div>
+ <small>任一台维护成功，整笔原提现单即可出款。只更新本次处理的设备。</small>
+ ${Array.from({length:t.count},(_,i)=>{const target=t.unit===i;
+ return `<div class="device"><div class="fl apart"><strong>${cabinet(t,i)}</strong>${target?pill(t.collected?'回收成功':t.online?'已通电':t.scanned?'已扫码':'目标机柜',t.collected||t.online?'ok':'blue'):pill('离线 · 未处理','muted')}</div><small>${target&&t.collected?'回收人 '+t.who+' · 归属待核定':target&&t.owner!==t.orig?'归属 '+t.orig+' → '+t.owner:'归属 '+t.orig+'（不变）'}</small></div>`}).join('')}
+ ${released?`<div class="good">TX${3108+t.id} · ${amount(t)} 整笔${paid(t)?'已出款':'待出款'}</div>`:''}</div>`
+}
+function followPanel(t){
+ if(s.role===-2)return '';
+ const q=groupOf(t),pid=t.id;
+ let content='';
+ if(late(t))content=`<div class="alertbar stack"><strong>派给 ${t.who} 已 ${s.now-t.assigned} 分钟，尚未接单</strong><div class="fl">${btn('ring'+pid,icon('phone')+'电话催接','grow')}${btn('take'+pid,'收回重派','pri grow')}</div></div>`;
+ else if(t.p===3)content=`<div class="fl apart box"><small>${time(t.assigned)} 派出 · ${due(t)}</small>${btn('fast'+pid,'快进至 60 分钟','soft')}</div>`;
+ if(q===2)content=`<div class="stripe stack"><strong>${t.result} · 暂不出款</strong><div class="fl">${btn('note'+pid,'记录跟进','grow')}${btn('redo'+pid,'重新安排','pri grow')}</div></div>`;
+ if(q===3)content=`<div class="stripe stack"><strong>已出款，实物未收回</strong>${pair('经办业务员',t.who)}${pair('出款时间',time(t.paidAt))}${pair('催办记录',(t.chases||0)+' 次')}${btn('chase'+pid,icon('phone')+'联系 '+t.who+' 催办回收','full')}</div>`;
+ if(t.held)content='<div class="stripe">离线已超过 7 天，当前挂起，不会自动派单或出款。可继续保留，或手动派给总负责人。</div>';
+ if(s.dialog){
+ const d=s.dialog,choices={ring:['已联系，提醒接单','未接通，稍后再联系'],note:['已联系商户，待复访','未联系上，继续跟进'],chase:['已催办，等待取回','未联系上，继续追踪']};
+ if(d==='take'||d==='redo')return `<div class="sheet st"><strong>${d==='take'?'确认从 '+t.who+' 收回任务？':'重新安排这笔异常任务？'}</strong><small>${d==='take'?'收回后，原业务员不能再接此单。':'原报备和跟进记录会保留，重新派单前不出款。'}下一步选择在职业务员。</small><div class="fl">${btn('dismiss','取消','grow')}${btn('reassign',d==='take'?'确认收回':'确认重新安排','pri grow')}</div></div>`;
+ if(choices[d])return `<div class="sheet stack"><strong>${d==='note'?'记录本次跟进':'模拟致电业务员 · '+t.who}</strong><small>${d==='note'?'请选择跟进结果':'仅记录联系结果，不会拨打真实电话。'}</small>${choices[d].map((a,i)=>btn('saveNote'+i,a,'full')).join('')}${btn('dismiss','取消','link')}</div>`
+ }
+ return content+(t.note?`<div class="info micro">${time(t.followAt)} · ${t.note}</div>`:'')
+}
 function detail(){
  const t=focus(),p=t.p,op=s.role===-2,button=op?'':p===1||p===2&&s.role===t.c?btn('dispatch'+t.id,t.declined.length?'转派业务员':'继续派单','pri'):p===2?btn('region','切到'+city(t)+'区域负责人','pri'):p===3||p===4?btn('mobile','前往业务员端','pri'):p===0?btn('dispatch'+t.id,'手动首派','pri'):p===6?btn('due','快进至触发时间','pri'):btn('cases','体验其他场景','soft');
- return `<div class="pane st"><div class="fl apart">${btn('list',icon('back')+(op?'出款列表':'任务列表'),'link')}${status(t)}</div><div class="fl apart"><div><div class="f18">${t.name}</div><small>${city(t)} · ${sn(t)} · ${cats[t.k]}</small></div>${button}</div></div>${showStep(t)}
- <div class="pane st" style="padding-top:0">${finance(t)}
+ return `<div class="pane st"><div class="fl apart">${btn('list',icon('back')+(op?'出款列表':sections[groupOf(t)]),'link')}${status(t)}</div><div class="fl apart"><div><div class="f18">${t.name}</div><small>${city(t)} · ${sn(t)} · ${cats[t.k]}</small></div>${button}</div></div>${showStep(t)}
+ <div class="pane st" style="padding-top:0">${followPanel(t)}${s.dialog?'':finance(t)}${unitPanel(t)}
  ${t.declined.length&&p<3?`<div class="stripe">${t.declined.join('、')} 已拒单，请重新分派。</div>`:''}
  <div class="box details">${pair('商户原业务员',original(t))}${pair(p===5?'处理人':'当前处理人',t.result==='自然恢复'?'系统自动关闭':current(t))}
  ${pair('机柜状态',t.collected?'设备已收回':t.online?'已恢复在线':failed(t)?'未确认通电':'离线 '+hours(t))}
  ${pair('设备归属',t.collected?'待核定':t.owner===t.orig?t.owner+'（不变）':t.orig+' → '+t.owner)}
  ${t.collected?pair('实物回收人',t.who):''}
  ${pair('原提现单 · TX'+(3108+t.id),pill(outcome(t),paid(t)||ready(t)?'ok':t.pay==='暂不出款'?'bad':'warn'))}
- ${p===6?pair('预计首派',time(t.due)):''}${p===3||p===4?pair('处理时限',due(t)):''}</div>
+ ${p===6?pair('预计首派',time(t.due)):''}${p===3||p===4?pair(p===3?'接单提醒':'接单情况',due(t)):''}</div>
  ${t.loc?`<div class="details">${pair('到店定位',time(t.loc)+' · 与门店相符')}${pair('机柜核验',t.scanned?time(t.scanned)+' · '+sn(t)+' 匹配':'未扫码')}${t.onlineAt?pair('恢复在线',time(t.onlineAt)):''}${t.record?pair('维护记录',t.record):''}</div>`:''}
  ${failed(t)?'<div class="stripe">未通电且未收回设备，原提现单暂不出款，留待跟进。</div>':''}
  ${!op&&p===5&&t.result==='自然恢复'?'<div class="good">到店前设备已恢复，不计业务员维护成功。</div>':''}
@@ -271,12 +354,12 @@ function job(t){
  return `<div class="mpad st"><div class="tile st" style="text-align:center;padding:21px 12px"><div style="margin:auto" class="${failed(t)?'warn':'ok'}">${icon(failed(t)?'clock':'check',36)}</div><strong class="f18">${t.result}${failed(t)?' · 已报备':''}</strong><div>${t.name}<small>${desc}</small></div><div class="box details">${pair('设备编号',sn(t))}${pair(t.collected?'回收人':'设备归属',t.collected?t.who:t.owner)}${pair('处理时间',time(t.done))}</div>${btn('result','查看 PC 处理结果 '+icon('arrow'),'pri full')}${btn('home','回到首页','link full')}</div></div>`;
  }
  const brief=`<div class="tile stack"><div class="fl apart"><strong class="f16">${t.name}</strong>${status(t)}</div><small>${city(t)} · ${t.addr} · ${sn(t)}</small>
- ${!t.loc?`<div class="fl">${btn('call',icon('phone',15)+'联系商户','soft grow')}${btn('nav',icon('map',15)+'导航','soft grow')}</div>${s.tip?'<small class="blue">'+s.tip+'</small>':''}${pair('派单人',t.via?region(t):lead)}${pair('处理时限',due(t))}`:`<small class="ok">定位已核对 · ${time(t.loc)}　${t.scanned?'扫码匹配 · '+time(t.scanned):'尚未扫码'}</small>`}</div>`;
+ ${!t.loc?`<div class="fl">${btn('call',icon('phone',15)+'联系商户','soft grow')}${btn('nav',icon('map',15)+'导航','soft grow')}</div>${s.tip?'<small class="blue">'+s.tip+'</small>':''}${pair('派单人',t.via?region(t):lead)}${pair(t.p===3?'接单提醒':'接单情况',due(t))}`:`<small class="ok">定位已核对 · ${time(t.loc)}　${t.scanned?'扫码匹配 · '+time(t.scanned):'尚未扫码'}</small>`}</div>`;
  const main=(a,x)=>btn(a,x,'pri full'),sec=(a,x)=>btn(a,x,'full'),back=btn('cancelstep','返回现场处理','link full');
  let body='';
  if(t.p===3)body=`${guide()?'<small class="blue">体验提示 · '+guide()+'</small>':''}${main('accept','接单并开始维护')}${sec('decline','拒绝接单')}${btn('natural','模拟商户自行上线','link full')}`;
  if(z==='work')body=`<strong>到店核验</strong><small>演示使用模拟定位和机柜码，无需开启手机权限。</small>${main('locate','模拟到店定位')}${btn('natural','模拟商户自行上线','soft full')}${btn('later',t.follow?'已记录未接通 · 继续跟进':'未接通，稍后跟进','link full',t.follow)}`;
- if(z==='arrive')body=`<strong>核对机柜</strong><small>目标机柜 ${sn(t)} · 当前离线</small>${main('scan','模拟扫码 · 核对本机柜')}${btn('mismatch','试扫其他机柜','link full')}${t.badScan?'<div class="stripe">机柜编号不匹配，请核对后重扫。</div>':''}${sec('report','闭店 / 找不到门店 / 无法处理')}`;
+ if(z==='arrive')body=`<strong>核对机柜</strong>${t.count>1?`<small>本店有 ${t.count} 台设备，请选择现场机柜。</small>${sel('unit',Array.from({length:t.count},(_,i)=>[i,cabinet(t,i)+' · 离线']),t.unit,'现场机柜')}`:`<small>目标机柜 ${sn(t)} · 当前离线</small>`}${main('scan','模拟扫码 · 核对本机柜')}${btn('mismatch','试扫其他机柜','link full')}${t.badScan?'<div class="stripe">机柜编号不匹配，请核对后重扫。</div>':''}${sec('report','闭店 / 找不到门店 / 无法处理')}`;
  if(z==='scan')body=`<strong>选择现场处理方式</strong>${guide()&&[0,3,6].includes(s.scenario)?'<small class="blue">'+guide()+'</small>':''}${main('online','模拟机柜恢复通电')}${sec('return','设备已收回')}${btn('apply','申请先出款再回收','hot full')}${sec('report','无法通电且未收回')}`;
  if(z==='power')body=`<div class="good">${sn(t)} 已恢复在线 · ${time(t.onlineAt)}</div><small>提交后生成本次维护成功记录，并更新设备归属。</small>${main('finish','提交维护成功')}`;
  if(z==='report')body=`<strong>报备未解决原因</strong>${['闭店','找不到门店','无法通电或回收'].map((x,i)=>btn('reason'+i,x+(t.reason===i?'　✓':''),'full '+(t.reason===i?'soft':''))).join('')}<small>机柜未恢复，也未收回实物，暂不出款。</small>${btn('reportdone','提交现场报备','pri full',t.reason==null)}${back}`;
@@ -284,16 +367,22 @@ function job(t){
  if(z==='request')body=`<div class="stripe">已通知运营 · 等待出款<br>请留在现场，暂未确认收款。</div>${main('ops','切换到 PC 运营处理')}`;
  if(z==='approved'||z==='hold')body=`<div class="good"><strong>出款成功 · 等待回收</strong><br>运营已模拟出款，请收回 ${sn(t)}。</div>${main('return','设备已收回')}${z==='hold'?'<div class="stripe">已提醒运营，任务继续保留，待取回设备。</div>':sec('hold','暂未收回，提醒运营')}`;
  if(z==='return')body=`<strong>确认已取回实物？</strong>${pair('机柜',sn(t))}${pair('回收人',t.who)}<small>${paid(t)?'此单已经出款，确认回收后结束任务。':'只有实际取回设备后才能提交。'}</small>${main('collected','确认回收成功')}${back}`;
- return `<div class="mpad st">${brief}<div class="tile stack">${t.denied&&z==='scan'?'<div class="stripe">运营已退回申请，请继续现场处理。</div>':''}${body}</div></div>`
+ return `<div class="mpad st">${awaiting(t)&&t.chases?'<div class="stripe">负责人已催办，请跟进取回设备。</div>':t.p===3&&t.called!=null?'<div class="stripe">负责人已跟进，请及时接单。</div>':late(t)?'<div class="stripe">派单已满 60 分钟，请接单或拒单。</div>':''}${brief}<div class="tile stack">${t.denied&&z==='scan'?'<div class="stripe">运营已退回申请，请继续现场处理。</div>':''}${body}</div></div>`
 }
+root.addEventListener('input',e=>{
+ if(!e.target.matches('.search'))return;
+ const needle=e.target.value.toLowerCase().replace(/\s/g,'');let count=0;
+ root.querySelectorAll('[data-row]').forEach(el=>{const x=task(+el.dataset.row);const all=[x.name,x.who,city(x),x.orig,x.result,'TX'+(3108+x.id),...Array.from({length:x.count},(_,i)=>cabinet(x,i))].join(' ').toLowerCase().replace(/\s/g,'');el.hidden=!all.includes(needle);if(!el.hidden)count++});
+ root.querySelector('[data-empty]').hidden=count>0
+});
 function render(){
  root.innerHTML=bar()+`<div class="area">${pc()}${mobile()}</div>`;
 }
-function goList(){s.ask=null;s.checked=[];s.batch=[];s.page='list';s.notice='';s.scenario=-1}
-function show(t){s.ask=null;s.side=0;s.focus=t.id;s.page='detail';s.checked=[]}
+function goList(){s.ask=null;s.dialog=null;s.query='';s.checked=[];s.batch=[];s.page='list';s.notice='';s.scenario=-1}
+function show(t){s.ask=null;s.dialog=null;s.queue=groupOf(t);s.side=0;s.focus=t.id;s.page='detail';s.checked=[]}
 function start(ids){
  const a=ids.map(task),t=a[0];if(!t||a.some(x=>!can(x)||(x.p===0)!==(t.p===0)||t.p!==0&&x.c!==t.c))return;
- s.focus=t.id;s.batch=ids;s.route=+(s.role>=0||t.p===2||t.declined.length>0);s.target=s.route?options(a).findIndex(Boolean):0;s.page='assign'
+ s.focus=t.id;s.batch=ids;s.route=+(s.role>=0||t.p===2||t.declined.length>0||t.reopen);s.target=s.route?best(a):0;s.dialog=null;s.page='assign'
 }
 function jump(t,mode='home'){s.person=names.indexOf(t.who);s.mid=t.id;s.mob=mode;s.tab=t.p-3;s.tip='';s.side=1}
 function confirm(){
@@ -303,19 +392,19 @@ function confirm(){
   if(x.p===0){first(x,false);continue}
   const prev=current(x),reroute=x.p===3||x.p===2&&s.role===-1;
   x.via=s.role>=0||!s.route;
-  if(s.route){x.who=teams[x.c][2+s.target];x.p=3;x.assigned=s.now;x.warned=false;dest=x.who}
+  if(s.route){x.reopen=false;x.called=null;x.who=teams[x.c][2+s.target];x.p=3;x.assigned=s.now;x.warned=false;dest=x.who}
   else{x.who='';x.p=2;dest=region(x)}
   log(x,(s.role===-1?lead:region(x))+(reroute?' 从 '+prev+' 转派给':s.role<0&&s.route?' 直派给':' 下派给')+(s.route?'业务员 ':'区域负责人 ')+dest)
  }
- if(n>1){goList();s.notice='已派出 '+n+' 家 · '+(dest||lead)}else show(t);
- if(t.p===3){s.tasks=[...batch,...s.tasks.filter(x=>!batch.includes(x))];jump(t)}
+ if(n>1){goList();s.queue=groupOf(t);s.notice='已派出 '+n+' 家 · '+(dest||lead)}else show(t);
+ if(t.p===3){s.queue=1;s.tasks=[...batch,...s.tasks.filter(x=>!batch.includes(x))];jump(t)}
  else if(s.mob==='job'&&task(s.mid)?.who!==names[s.person])s.mob='home'
 }
 function advance(to){
  s.now=to;
  for(const x of s.tasks){
  if(x.p===6&&x.due<=s.now){first(x,true);x.log[x.log.length-1][0]=x.due}
- if((x.p===3||x.p===4)&&!x.warned&&s.now>=x.assigned+120){x.warned=true;log(x,'已超时 · 模拟提醒 '+(x.via?region(x):lead))}
+ if(late(x)&&!x.warned){x.warned=true;x.log.push([x.assigned+60,'已满 60 分钟未接单 · 提醒负责人 '+(x.via?region(x):lead)])}
  }
 }
 function finish(t,result){
@@ -330,9 +419,37 @@ function ops(t){s.role=-2;s.ask=null;show(t)}
 function action(a){
  const n=Number(a.match(/\d+$/)?.[0]||0),t=focus(),j=task(s.mid),valid=j&&j.who===names[s.person];
  const elapsed={confirm:2,accept:3,later:4,locate:10,scan:1,online:2,finish:1,request:1,pay:2,collected:2,decline:1,natural:1,reportdone:1};
- if(elapsed[a])advance(s.now+elapsed[a]);
- if(a==='restart')initial();
- else if(a==='cases'){s.page='cases';s.role=-1;s.side=0;s.ask=null}
+ if(elapsed[a]&&a!=='accept'&&a!=='decline'&&a!=='natural')advance(s.now+elapsed[a]);
+ if(a==='restart')demo();
+ else if(a.startsWith('queue')&&s.role!==-2){goList();s.queue=n;s.side=0}
+ else if(a==='workspace'){s.role=-1;s.side=0;goList();s.queue=0}
+ else if(a==='multiDemo'){
+  initial();const x=task(0);x.via=true;x.p=3;x.declined=[x.orig];x.who=teams[0][3];x.assigned=s.now;x.log.push([s.now,'原业务员林小川拒单，区域负责人改派何佳']);show(x);jump(x,'job')
+ }
+ 
+ else if(/^(ring|take|fast|chase|note|redo|openjob|handle)[0-9]+$/.test(a)){
+  const x=task(n);if(!x||!vis().includes(x))return;
+  const type=a.replace(/[0-9]+$/,'');
+  if(type==='fast'&&x.p===3&&!late(x)){advance(x.assigned+60);s.queue=1;return}
+  if(type==='openjob'&&x.who){show(x);jump(x,'job');return}
+  if(type==='handle'&&need(x)){ops(x);return}
+  if((late(x)&&['ring','take'].includes(type))||(failed(x)&&['note','redo'].includes(type))||(awaiting(x)&&type==='chase')){show(x);s.dialog=type}
+ }
+ else if(a==='dismiss'){s.dialog=null}
+ else if(a.startsWith('saveNote')&&s.dialog&&vis().includes(t)){
+  const kind=s.dialog;
+  if(kind==='ring'&&late(t)){t.called=s.now;t.note=n?'电话未接通，稍后再联系':'已电话提醒 '+t.who+' 接单'}
+  else if(kind==='chase'&&awaiting(t)){t.chases=(t.chases||0)+1;t.note=n?'未联系上 '+t.who+'，继续追踪':'已催办 '+t.who+'，等待取回'}
+  else if(kind==='note'&&failed(t))t.note=n?'未联系上，继续跟进':'已联系商户，待复访';
+  else {s.dialog=null;return}
+  t.followAt=s.now;log(t,agentName()+' · '+t.note);s.dialog=null
+ }
+ else if(a==='reassign'&&vis().includes(t)&&((s.dialog==='take'&&late(t))||(s.dialog==='redo'&&failed(t)))){
+  const worker=t.who;log(t,agentName()+(late(t)?' 从 '+worker+' 收回未接任务':' 重新安排 · 原报备 '+t.result+' / '+worker));
+  Object.assign(t,{lastWorker:worker,p:t.via?2:1,reopen:true,who:'',assigned:null,accepted:null,warned:false,step:'',result:'',pay:'待处理',done:null,loc:null,scanned:null,badScan:false,follow:false,note:'',called:null,followAt:null,reason:null,declined:[]});
+  if(s.mid===t.id)s.mob='home';s.dialog=null;s.queue=0;start([t.id])
+ }
+ else if(a==='cases'){s.page='cases';s.role=-1;s.side=0;s.ask=null;s.dialog=null}
  else if(a.startsWith('case')){
   initial();s.scenario=n;
   if(n>=3){
@@ -342,11 +459,11 @@ function action(a){
  }
  else if(a.startsWith('side'))s.side=n;
  else if(/^app[01]$/.test(a))s.app=n;
- else if(a==='list')goList();
+ else if(a==='list'){if(s.page==='detail'&&t)s.queue=groupOf(t);goList()}
  else if(a==='clear')s.notice='';
- else if(a==='tohead'){s.role=-1;goList()}
+ else if(a==='tohead'){s.role=-1;s.queue=0;goList()}
  else if(a==='region'){s.role=t.c;s.side=0;start([t.id])}
- else if(a==='mobile')jump(t);
+ else if(a==='mobile')jump(t,t.p===4?'job':'home');
  else if(a==='rules'){s.page='rules';s.draft=s.rules.map(x=>x.slice())}
  else if(a.startsWith('auto'))s.draft[Number(a[4])][0]=!!n;
  else if(a==='saveRules'){s.rules=s.draft;goList();s.notice='已保存 · 可用「模拟新单」验证新规则'}
@@ -355,7 +472,7 @@ function action(a){
  else if(a.startsWith('view'))show(task(n));
  else if(a.startsWith('dispatch'))start([n]);
  else if(a.startsWith('batch'))start(s.checked.slice());
- else if(a.startsWith('route')){s.route=n;s.target=n?options(s.batch.map(task)).findIndex(Boolean):0}
+ else if(a.startsWith('route')){s.route=n;s.target=n?best(s.batch.map(task)):0}
  else if(a.startsWith('pick'))s.target=n;
  else if(a==='confirm')confirm();
  else if(a==='clock')advance(s.now+60);
@@ -364,7 +481,7 @@ function action(a){
  else if(a==='urgent'){s.mob='tasks';s.tab=mine().some(x=>x.p===3)?0:mine().some(x=>x.p===4)?1:2}
  else if(a.startsWith('tab')){s.tab=n;s.mob='tasks'}
  else if(a==='back'){if(s.mob==='job'&&valid){s.tab=j.p-3;s.mob='tasks'}else s.mob='home'}
- else if(a.startsWith('job')){const x=task(n);if(x.who!==names[s.person])return;jump(x,'job');if(vis().includes(x)){s.focus=n;s.page='detail'}}
+ else if(a.startsWith('job')){const x=task(n);if(x.who!==names[s.person])return;jump(x,'job');if(vis().includes(x)){s.focus=n;s.dialog=null;s.page='detail'}}
  else if(a==='call'||a==='nav')s.tip=a==='call'?'模拟联系 · 未拨出真实电话':'模拟导航 · '+j.addr;
  else if(a==='desk'){goList();s.role=-2;s.side=0}
  else if(a==='finance'&&need(t))ops(t);
@@ -409,12 +526,13 @@ function action(a){
 root.addEventListener('click',e=>{
  const b=e.target.closest('button[data-a]');if(!b||b.disabled)return;
  const a=b.dataset.a,old=s.page,side=s.side,mm=s.mob;action(a);save();render();
- if(old!==s.page||side!==s.side||mm!==s.mob||['accept','finish','region','collected','reportdone','natural','pay','restart','scan','locate','request'].includes(a))window.scrollTo(0,0)
+ if(s.page==='detail'&&a.startsWith('saveNote')||a.startsWith('queue')||old!==s.page||side!==s.side||mm!==s.mob||['accept','finish','region','collected','reportdone','natural','pay','restart','scan','locate','request'].includes(a))window.scrollTo(0,0)
 });
 root.addEventListener('change',e=>{
  const b=e.target,n=Number(b.value),k=b.dataset.s;
  if(b.dataset.id){const id=+b.dataset.id;s.checked=b.checked?[...s.checked,id]:s.checked.filter(i=>i!==id)}
- else if(k==='role'){s.role=n;goList()}
+ else if(k==='role'){s.role=n;s.queue=0;goList()}
+ else if(k==='unit'){const j=task(s.mid);if(j&&j.who===names[s.person]&&j.step==='arrive'&&n>=0&&n<j.count){j.unit=n;j.badScan=false}}
  else if(k==='person'){s.person=n;s.mob='home'}
  else if(k?.startsWith('when'))s.draft[+k[4]][1]=n;
  else return;
